@@ -335,11 +335,14 @@ killport() {
 
 
 ## PNPM path setup
+# Global bins: pnpm 11+ puts them in $PNPM_HOME/bin, older versions in $PNPM_HOME.
 export PNPM_HOME="$HOME/Library/pnpm"
-case ":$PATH:" in
-  *":$PNPM_HOME:"*) ;;
-  *) export PATH="$PNPM_HOME:$PATH" ;;
-esac
+for d in "$PNPM_HOME" "$PNPM_HOME/bin"; do
+  case ":$PATH:" in
+    *":$d:"*) ;;
+    *) export PATH="$d:$PATH" ;;
+  esac
+done
 ## PNPM end
 
 # AsyncAPI CLI Autocomplete
@@ -488,11 +491,3 @@ y() {
   rm -f "$tmp"
 }
 eval "$(mise activate zsh)"
-
-# pnpm
-export PNPM_HOME="$HOME/Library/pnpm"
-case ":$PATH:" in
-  *":$PNPM_HOME/bin:"*) ;;
-  *) export PATH="$PNPM_HOME/bin:$PATH" ;;
-esac
-# pnpm end
