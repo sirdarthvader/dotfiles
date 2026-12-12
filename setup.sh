@@ -29,7 +29,7 @@ if [ "$OS" = "Darwin" ]; then
 
   echo "📦 Installing CLI tools..."
   brew install neovim tmux fzf fd ripgrep zoxide yazi lazygit node tree-sitter-cli eza bat starship mise imagemagick jq git-delta
-  brew install --cask font-caskaydia-cove-nerd-font
+  brew install --cask font-fira-code
   [ -d /Applications/Ghostty.app ] || brew install --cask ghostty
 
 elif [ "$OS" = "Linux" ]; then
@@ -53,7 +53,7 @@ elif [ "$OS" = "Linux" ]; then
   rm lazygit lazygit.tar.gz
 
   echo "⚠️  yazi may need manual install on Linux — check https://yazi-rs.github.io/docs/installation"
-  echo "⚠️  Install 'CaskaydiaCove Nerd Font' from https://www.nerdfonts.com/font-downloads for icons"
+  echo "⚠️  Install the 'Fira Code' font (https://github.com/tonsky/FiraCode); outside Ghostty, also a Nerd Font for icons"
 fi
 
 # ── oh-my-zsh + the two plugins zsh/zshrc loads ───────────
