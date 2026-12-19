@@ -1,28 +1,22 @@
 return {
+  -- No markdownlint anywhere: LazyVim's markdown extra adds it as a linter and as a formatter
+  -- (fixes on save). Its document style rules only got in the way of reading.
   {
     "mfussenegger/nvim-lint",
-    -- Style complaints stay a sign in the margin and an underline, not text across the line.
-    -- See one with <leader>cd (line diagnostics) or ]d / [d.
-    init = function()
-      vim.api.nvim_create_autocmd("FileType", {
-        pattern = "markdown",
-        once = true,
-        callback = function()
-          vim.diagnostic.config({ virtual_text = false }, require("lint").get_namespace("markdownlint-cli2"))
-        end,
-      })
+    opts = function(_, opts)
+      opts.linters_by_ft = opts.linters_by_ft or {}
+      opts.linters_by_ft.markdown = {}
     end,
-    opts = {
-      linters = {
-        ["markdownlint-cli2"] = {
-          args = { "--config", vim.fn.stdpath("config") .. "/.markdownlint.jsonc", "-" },
-          -- Daily AI notes are a log of prompts, not documents: don't lint them at all.
-          condition = function(ctx)
-            return not vim.startswith(ctx.filename, vim.fn.expand("~/notes/ai/"))
-          end,
-        },
-      },
-    },
+  },
+  {
+    "stevearc/conform.nvim",
+    opts = function(_, opts)
+      for _, ft in ipairs({ "markdown", "markdown.mdx" }) do
+        opts.formatters_by_ft[ft] = vim.tbl_filter(function(f)
+          return f ~= "markdownlint-cli2"
+        end, opts.formatters_by_ft[ft] or {})
+      end
+    end,
   },
 
   -- In-editor rendering. LazyVim ships it minimal (no heading icons, no checkboxes); turn those back on.

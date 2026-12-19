@@ -387,7 +387,7 @@ Examples: `ciw` change word, `di"` delete inside quotes, `yaf` copy whole functi
 | `<Space>xX`               | Current file diagnostics         |
 | `<Space>xt` / `<Space>st` | TODO / FIXME comments            |
 
-In markdown, style checks (markdownlint) show only as a mark in the margin and an underline: `<Space>cd` reads one.
+Markdown files have no style checker (markdownlint is off).
 | `]q` / `[q`               | Next / previous quickfix item    |
 
 ## 12. Git
@@ -448,7 +448,7 @@ The agent runs in a tmux pane on the right of the current window (one per window
 
 ### Daily AI notes
 
-Every prompt you send to Claude, typed or dictated with `/voice`, is copied into **today's note for that repo**: `~/notes/ai/<repo>/<date>.md`, one `## 14:05 · session` entry each. Worktree sessions share their repo's note. The day starts at **10:00**: a prompt at 01:30 still goes in yesterday's note. Notes aren't style-checked and wrap long lines. Claude Code's own background messages aren't logged.
+Every prompt you send to Claude, typed or dictated with `/voice`, is copied into **today's note for that repo**: `~/notes/ai/<repo>/<date>.md`, one `## 14:05 · session` entry each. Worktree sessions share their repo's note. The day starts at **10:00**: a prompt at 01:30 still goes in yesterday's note. Notes wrap long lines. Claude Code's own background messages aren't logged.
 
 | Key                     | Action                                                                                  |
 | ----------------------- | --------------------------------------------------------------------------------------- |
