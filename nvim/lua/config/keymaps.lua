@@ -1,3 +1,13 @@
 -- Keymaps are automatically loaded on the VeryLazy event
 -- Default keymaps that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/keymaps.lua
 -- Add any additional keymaps here
+
+-- Daily AI notes (lua/config/notes.lua). The capture popup itself is tmux prefix v.
+local notes = function(fn) return function() require("config.notes")[fn]() end end
+local map = vim.keymap.set
+map("n", "<leader>oo", notes("open"), { desc = "Today's note (this repo)" })
+map("n", "<leader>oa", notes("today_all"), { desc = "Today's notes (all repos)" })
+map("n", "<leader>o/", notes("search"), { desc = "Search all notes" })
+map("n", "<leader>os", notes("send_entry"), { desc = "Send entry to Claude" })
+map("n", "<leader>od", notes("dictate"), { desc = "Dictate at the cursor (vox)" })
+pcall(function() require("which-key").add({ { "<leader>o", group = "notes" } }) end)

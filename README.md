@@ -16,12 +16,12 @@ Every key and command is listed in **[`nvim/CHEATSHEET.md`](nvim/CHEATSHEET.md)*
 | Folder | Linked to | What |
 | --- | --- | --- |
 | `zsh/zshrc` | `~/.zshrc` | oh-my-zsh, starship, aliases, fzf/bat/eza/zoxide, `wt` / `wtrm` worktree functions |
-| `tmux/` | `~/.config/tmux`, `~/.tmux.conf` | Config (prefix `Ctrl+a`), project sessionizer, AI pane, scratch popup, close-project cleanup |
+| `tmux/` | `~/.config/tmux`, `~/.tmux.conf` | Config (prefix `Ctrl+a`), project sessionizer, AI pane, scratch popup, close-project cleanup, daily AI notes (`notes.sh`) |
 | `nvim/` | `~/.config/nvim` | LazyVim config + the cheatsheet |
 | `ghostty/` | `~/.config/ghostty` | Theme, keys, auto-attach to tmux, shuffled wallpaper |
 | `starship/` | `~/.config/starship` | Prompt |
 | `bat/` | `~/.config/bat` | Tokyo Night theme (bat and delta) |
-| `claude/hooks/`, `claude/statusline.sh` | `~/.claude/hooks`, `~/.claude/statusline.sh` | Git guardrail hook, status line |
+| `claude/hooks/`, `claude/statusline.sh` | `~/.claude/hooks`, `~/.claude/statusline.sh` | Git guardrail hook, prompt log hook (daily AI notes), status line |
 | `claude/settings.json` | merged into `~/.claude/settings.json` | Status line, hooks, permission allowlist (the rest of your settings stay) |
 
 `setup.sh` also installs the tools with Homebrew, oh-my-zsh and its two plugins, TPM and Claude Code. It sets
@@ -57,6 +57,9 @@ The repo is public, so it holds nothing personal, secret or work-internal.
 - **Other apps' hooks**: iTerm2, Orca and similar tools add their own hooks to `~/.claude/settings.json`
   when you install them. They are left alone by the merge.
 - **Rancher Desktop** writes its own block into `zsh/zshrc` (`MANAGED BY RANCHER DESKTOP`); leave it as is.
+- **Daily AI notes** are written to `~/notes/ai/<repo>/<date>.md` (made on first use; they hold your
+  prompts, so they stay out of this repo). Dictating in the notes popup (`Ctrl+a v`, then `Ctrl+d`) needs
+  `vox` on PATH (a separate local Whisper CLI, installed by hand); without it, type, or use `/voice` in Claude.
 
 ### Check it worked
 
