@@ -6,7 +6,8 @@
 # usage: notes.sh path [dir]          print (and create) today's note for the repo holding dir
 #        notes.sh log <dir> <text> [label]   append an entry: a sent prompt (Claude's UserPromptSubmit
 #                                            hook), or one kept from the popup (label "not sent")
-#        notes.sh capture <pane>      inside the tmux popup (prefix v): an empty entry to type or dictate
+#        notes.sh capture [pane]      inside the tmux popup (prefix v): an empty entry to type or dictate;
+#                                     the pane it came from defaults to the @note_origin prefix v sets
 set -euo pipefail
 
 day_starts=10 # hour of the day (local time) the work day begins
@@ -57,8 +58,9 @@ case ${1:-} in
     if command -v mise >/dev/null; then eval "$(mise env -s bash 2>/dev/null)"; fi
     # A file argument keeps the nvim dashboard away; the entry itself is saved by notes.lua.
     entry=$(mktemp "${TMPDIR:-/tmp}/ai-entry.XXXXXX")
-    NOTE_ORIGIN=${2:-} nvim -c 'lua require("config.notes").capture()' "$entry"
+    origin=${2:-$(tmux show -gv @note_origin 2>/dev/null || true)}
+    NOTE_ORIGIN=$origin nvim -c 'lua require("config.notes").capture()' "$entry"
     rm -f "$entry"
     ;;
-  *) echo "usage: notes.sh path [dir] | log <dir> <text> [label] | capture <pane>" >&2; exit 1 ;;
+  *) echo "usage: notes.sh path [dir] | log <dir> <text> [label] | capture [pane]" >&2; exit 1 ;;
 esac
