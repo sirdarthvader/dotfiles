@@ -437,6 +437,7 @@ The agent runs in a tmux pane on the right of the current window (one per window
 | `Tab` (normal)                    | Jump to / apply Copilot next-edit suggestion (`<Space>uN` toggles)                 |
 
 - Claude opened with `<Space>aa` is pinned to _this_ nvim: it sees your open file, live selection and LSP diagnostics, and shows edits as diffs in nvim. Opened any other way (`<C-a> a` from a shell pane, or nvim restarted since), it falls back to `--ide`, which gives up when VS Code or a second nvim has the same repo open; type `/ide` in Claude and pick Neovim.
+- Files Claude (or anything else) changes on disk reload in nvim right away, without switching to it first. An open file with unsaved edits asks before reloading.
 - Inside the Claude prompt: `@` fuzzy-attaches any file or folder, `Ctrl+V` pastes a screenshot from the clipboard (`Cmd+Ctrl+Shift+4` to grab one), dragging an image file onto the pane attaches it, `!` runs a shell command into context.
 - Next-edit suggestions: make a change (e.g. rename a variable), leave insert mode, pause. A diff appears where the follow-up edit belongs; `Tab` jumps there, `Tab` again applies. Uses the same Copilot login as ghost text, nothing to install.
 - Status bar: `●` = AI needs input, `✓` = AI finished, on that window's tab. Other projects show as `● name` bottom-right. A macOS notification fires when Ghostty isn't in front. (Copilot CLI only beeps + macOS notification, no `●`/`✓`.)
@@ -493,14 +494,21 @@ Every prompt you send to Claude, typed or dictated with `/voice`, is copied into
 | ----------- | -------------------------------------------------- |
 | `<Space>qs` | Restore last session for this folder               |
 | `<Space>qS` | Pick a session                                     |
+| `<Space>qr` | Restart nvim in place (same as `ZR`)               |
 | `<Space>.`  | Scratch buffer (quick notes, not saved to project) |
 | `<Space>n`  | Notification history                               |
 | `<Space>:`  | Command history                                    |
+
+> **Restart** (`<Space>qr`) picks up config changes without losing your place: splits and files come back, the file tree closes (`<Space>e` reopens it). Save first, or it asks. Afterwards Claude has lost its link to nvim: type `/ide` in Claude and pick Neovim.
 
 ## 17. Productivity techniques
 
 **Macros:** record once, replay many times.
 `qa` start recording into `a` → do the edit → `q` stop → `@a` replay → `@@` replay again → `10@a` replay 10 times.
+
+**Multiple cursors:** put an extra cursor everywhere, then edit once and every cursor does the same.
+`zq*` puts a cursor on every match of the word under the cursor → `ciw` + type → `Esc` (cursors stay, so you can keep editing) → `Esc` again drops them. `gQ` brings back the last set.
+`Q` adds (or removes) a cursor where you are; `V` + `j` to select lines, then `Q` puts one cursor per line. `u` undoes the edit at all cursors together.
 
 **Edit many lines at once (visual block):**
 `<C-v>` → select down with `j` → `I` → type → `Esc`. Text is inserted on every line. Use `A` to append at the end instead (`$A` for ragged lines).
@@ -649,5 +657,6 @@ Wallpaper strength is `background-image-opacity` in `ghostty/config` (0.25); dar
 | `:Mason`                 | Install language servers, formatters, linters            |
 | `:checkhealth`           | Diagnose problems                                        |
 | `:LspInfo` / `<Space>cl` | Which language servers are attached                      |
+| `:lsp restart`           | Restart a stuck language server (e.g. stale TS errors)   |
 | `:messages`              | Show recent errors and messages                          |
 | `:Tutor`                 | Interactive Vim tutorial                                 |

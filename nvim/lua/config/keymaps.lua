@@ -11,3 +11,16 @@ map("n", "<leader>o/", notes("search"), { desc = "Search all notes" })
 map("n", "<leader>os", notes("send_entry"), { desc = "Send entry to Claude" })
 map("n", "<leader>od", notes("dictate"), { desc = "Dictate at the cursor (vox)" })
 pcall(function() require("which-key").add({ { "<leader>o", group = "notes" } }) end)
+
+-- nvim 0.13: restart in place; windows and buffers come back (ZR does the same).
+map("n", "<leader>qr", "<cmd>restart<cr>", { desc = "Restart nvim (keeps windows)" })
+
+-- nvim 0.13 multicursor (Q, zq): its own clear key is <C-l>, which moves to the right pane here,
+-- so Esc in Normal mode drops the extra cursors too (gQ brings them back). The rest is LazyVim's Esc.
+local cursors = vim.api.nvim_create_namespace("nvim.multicursor")
+map("n", "<esc>", function()
+  vim.api.nvim_buf_clear_namespace(0, cursors, 0, -1)
+  vim.cmd("noh")
+  LazyVim.cmp.actions.snippet_stop()
+  return "<esc>"
+end, { expr = true, desc = "Escape, clear hlsearch and extra cursors" })
