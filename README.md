@@ -18,7 +18,7 @@ Every key and command is listed in **[`nvim/CHEATSHEET.md`](nvim/CHEATSHEET.md)*
 | `zsh/zshrc` | `~/.zshrc` | oh-my-zsh, starship, aliases, fzf/bat/eza/zoxide, `wt` / `wtrm` worktree functions |
 | `tmux/` | `~/.config/tmux`, `~/.tmux.conf` | Config (prefix `Ctrl+a`), project sessionizer, AI pane, scratch popup, close-project cleanup, daily AI notes (`notes.sh`) |
 | `nvim/` | `~/.config/nvim` | LazyVim config + the cheatsheet |
-| `ghostty/` | `~/.config/ghostty` | Theme, keys, auto-attach to tmux, shuffled wallpaper |
+| `ghostty/` | `~/.config/ghostty` | Eldritch theme (`themes/Eldritch`), keys, auto-attach to tmux, shuffled wallpaper |
 | `starship/` | `~/.config/starship` | Prompt |
 | `bat/` | `~/.config/bat` | Tokyo Night theme (bat and delta) |
 | `claude/hooks/`, `claude/statusline.sh` | `~/.claude/hooks`, `~/.claude/statusline.sh` | Git guardrail hook, prompt log hook (daily AI notes), status line |

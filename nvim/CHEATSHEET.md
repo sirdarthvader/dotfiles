@@ -628,7 +628,9 @@ Ghostty opens straight into tmux. One **session per project**, each with windows
 | `` Ctrl+` ``                      | Scratch shell popup (sends `<C-a> t` to tmux)                                |
 | `<Cmd-+>` / `<Cmd-->` / `<Cmd-0>` | Font bigger / smaller / reset                                                |
 
-Theme is **TokyoNight Night** everywhere: Ghostty, tmux, nvim, bat and delta (git diffs).
+Theme is **Eldritch** (near-black, neon accents) in Ghostty, tmux and nvim; bat and delta (git diffs) stay TokyoNight Night.
+Markdown headings get their own colour per level. To compare with the old look in nvim: `:colorscheme tokyonight-night`.
+Wallpaper strength is `background-image-opacity` in `ghostty/config` (0.25); dark, low-contrast images read best.
 
 ## 22. Maintenance
 
