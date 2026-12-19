@@ -1,5 +1,5 @@
-# Theme (matches tmux + nvim)
-theme = TokyoNight Night
+# Theme (matches tmux + nvim): themes/Eldritch. Back to the old look: theme = TokyoNight Night
+theme = Eldritch
 
 # Font
 font-family = "Fira Code"
@@ -32,7 +32,8 @@ quick-terminal-position = center
 
 # Background image, shuffled from ~/Wallpapers by shuffle-bg.sh into wallpaper.conf (gitignored)
 background-image-fit = cover
-background-image-opacity = 0.08
+# 0.25 lets the art show through like in the Eldritch look; dark, low-contrast images read best
+background-image-opacity = 0.25
 config-file = ?wallpaper.conf
 
 # Animated aurora behind the text (only tints empty background; pauses when unfocused). Disabled for now.

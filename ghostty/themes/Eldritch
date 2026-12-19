@@ -1,0 +1,24 @@
+# Eldritch, tuned to linkarzu's palette (near-black, neon accents). Ghostty doesn't ship this theme.
+background = #0a0a0a
+foreground = #ebfafa
+cursor-color = #f94dff
+cursor-text = #0a0a0a
+selection-background = #e9b3fd
+selection-foreground = #0a0a0a
+
+palette = 0=#21222c
+palette = 1=#f16c75
+palette = 2=#37f499
+palette = 3=#f1fc79
+palette = 4=#987afb
+palette = 5=#f94dff
+palette = 6=#04d1f9
+palette = 7=#ebfafa
+palette = 8=#7081d0
+palette = 9=#ff8a92
+palette = 10=#69f8b3
+palette = 11=#f9ffa6
+palette = 12=#b29dff
+palette = 13=#fca6ff
+palette = 14=#66e4fd
+palette = 15=#ffffff
