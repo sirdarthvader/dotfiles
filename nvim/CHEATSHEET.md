@@ -451,7 +451,7 @@ Every prompt you send to Claude, typed or dictated with `/voice`, is copied into
 | Key                     | Action                                                                                  |
 | ----------------------- | --------------------------------------------------------------------------------------- |
 | `<C-a> v`               | Popup with a new entry, ready to type or dictate. `Ctrl+s` sends it to this window's Claude |
-| `Ctrl+d` (in the popup) | Dictate with vox: speak, `Enter` to stop, the words land at the cursor                  |
+| `Ctrl+d` (in the popup) | Dictate with vox: speak, `Enter` to stop (words land at the cursor), `Esc` to cancel |
 | `Esc` `q` (in the popup) | Close and keep the entry in today's note, marked `not sent`                            |
 | `<Space>oo`             | Open today's note for this repo                                                         |
 | `<Space>oa` / `<Space>o/` | Today's notes in every repo / search all notes                                        |

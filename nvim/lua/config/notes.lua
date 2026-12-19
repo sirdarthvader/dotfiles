@@ -78,18 +78,19 @@ function M.send_entry()
   vim.defer_fn(function() vim.cmd.checktime() end, 1500)
 end
 
--- Record with vox and insert what it heard at the cursor. Enter in the small window stops recording.
+-- Record with vox and insert what it heard at the cursor. In the small window: Enter = done, Esc = cancel.
 function M.dictate()
   local vox = vim.fn.exepath("vox")
   if vox == "" then return warn("vox isn't on PATH") end
   vim.cmd.stopinsert()
   local win, out = vim.api.nvim_get_current_win(), vim.fn.tempname()
   local buf = vim.api.nvim_create_buf(false, true)
+  local cancelled = false
   local float = vim.api.nvim_open_win(buf, true, {
     relative = "editor", row = 1, col = 2, height = 8, width = math.min(72, vim.o.columns - 6),
-    border = "rounded", title = " vox · speak, then Enter ",
+    border = "rounded", title = " vox · speak · Enter: done · Esc: cancel ",
   })
-  vim.fn.jobstart({ "sh", "-c", '"$0" --stdout > "$1"', vox, out }, {
+  local job = vim.fn.jobstart({ "sh", "-c", '"$0" --stdout > "$1"', vox, out }, {
     term = true,
     on_exit = function(_, code)
       vim.schedule(function()
@@ -98,7 +99,9 @@ function M.dictate()
         vim.api.nvim_set_current_win(win)
         local text = vim.trim(table.concat(vim.fn.readfile(out), " "))
         os.remove(out)
-        if code ~= 0 or text == "" then
+        if cancelled then
+          -- nothing to insert
+        elseif code ~= 0 or text == "" then
           warn("vox heard nothing")
         else
           if vim.api.nvim_get_current_line():match("%S") then text = " " .. text end
@@ -108,7 +111,19 @@ function M.dictate()
       end)
     end,
   })
-  vim.cmd.startinsert()
+  vim.keymap.set("t", "<Esc>", function()
+    cancelled = true
+    vim.fn.jobstop(job)
+  end, { buffer = buf, desc = "Cancel dictation" })
+  -- Keys only reach vox in Terminal mode. Called from Insert mode (Ctrl+d in the popup), the stopinsert
+  -- above only lands once this mapping returns and would cancel a startinsert made here, leaving the
+  -- window in Normal mode where Enter does nothing. So enter Terminal mode on the next tick.
+  vim.schedule(function()
+    if vim.api.nvim_win_is_valid(float) then
+      vim.api.nvim_set_current_win(float)
+      vim.cmd.startinsert()
+    end
+  end)
 end
 
 -- The tmux popup (prefix v, via `notes.sh capture <pane>`): an empty entry, in insert mode so dictated
