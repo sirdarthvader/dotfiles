@@ -1,4 +1,4 @@
-# Theme (matches tmux + nvim): themes/Eldritch. Back to the old look: theme = TokyoNight Night
+# Theme (matches tmux, nvim, the prompt, bat and git diffs): themes/Eldritch
 theme = Eldritch
 
 # Font

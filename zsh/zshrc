@@ -246,7 +246,7 @@ export FZF_ALT_C_OPTS="
 "
 
 # bat config: default theme and style
-export BAT_THEME="tokyonight_night"
+export BAT_THEME="eldritch" # bat/themes/eldritch.tmTheme, also used by delta for git diffs
 export BAT_STYLE="numbers,changes,header"
 
 # Use bat as the man pager for colorized man pages

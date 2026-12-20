@@ -21,7 +21,7 @@ short lessons, one a day. Part 2 is the full reference.
 | `ghostty/` | `~/.config/ghostty` | Eldritch theme (`themes/Eldritch`), keys, auto-attach to tmux, shuffled wallpaper, two looks (`Cmd+Shift+L`: wallpaper or glass) |
 | `starship/` | `~/.config/starship` | Prompt |
 | `lazygit/config.yml` | lazygit's config folder | Claude commands: `Ctrl+g` commit message, `Ctrl+y` send hook failures |
-| `bat/` | `~/.config/bat` | Tokyo Night theme (bat and delta) |
+| `bat/` | `~/.config/bat` | Eldritch theme for bat and for git diffs (delta) |
 | `claude/hooks/`, `claude/statusline.sh` | `~/.claude/hooks`, `~/.claude/statusline.sh` | Git guardrail hook (and its test cases), prompt log hook (daily AI notes), status line |
 | `claude/settings.json` | merged into `~/.claude/settings.json` | Status line, hooks, permission allowlist (the rest of your settings stay) |
 | `Brewfile` | (read by `setup.sh`) | Every tool `setup.sh` installs with Homebrew |

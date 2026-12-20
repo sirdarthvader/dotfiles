@@ -22,7 +22,7 @@ right_format = """
 $cmd_duration\
 """
 
-# Matches ghostty/themes/Eldritch. Back to the old look: palette = "tokyonight_night"
+# Matches ghostty/themes/Eldritch
 palette = "eldritch"
 
 # [fill]
@@ -279,7 +279,7 @@ base = "#141414"   # git branch bg
 
 surface0 = "#21222c"
 surface1 = "#323449"
-surface2 = "#3b4261"
+surface2 = "#323449"
 
 overlay0 = "#7081d0"
 overlay1 = "#7081d0"
@@ -305,41 +305,6 @@ sky = "#04d1f9"
 sapphire = "#04d1f9"  # dir fg
 blue = "#04d1f9"
 lavender = "#f94dff"  # git branch fg
-
-[palettes.tokyonight_night]
-# --- background ---
-crust = "#16161e"
-mantle = "#16161e"
-base = "#1a1b26"   # git branch bg
-
-surface0 = "#292e42"
-surface1 = "#3b4261"
-surface2 = "#414868"
-
-overlay0 = "#565f89"
-overlay1 = "#737aa2"
-overlay2 = "#9aa5ce"
-
-# --- text ---
-text = "#c0caf5"
-subtext0 = "#a9b1d6"
-subtext1 = "#c0caf5"
-
-# --- accents tokyonight ---
-rosewater = "#c0caf5"
-flamingo = "#ff9e64"
-pink = "#f7768e"
-mauve = "#bb9af7"
-red = "#f7768e"
-maroon = "#f7768e"
-peach = "#ff9e64"
-yellow = "#e0af68"
-green = "#9ece6a"
-teal = "#7dcfff"
-sky = "#7dcfff"
-sapphire = "#7aa2f7"  # dir fg 
-blue = "#7aa2f7"
-lavender = "#bb9af7"  # git branch fg
 
 [palettes.solarized_osaka]
 # --- background ---

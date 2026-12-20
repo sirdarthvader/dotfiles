@@ -83,7 +83,7 @@ backup_if_real ~/.zshrc
 ln -sfn "$DOTFILES_DIR/zsh/zshrc" ~/.zshrc
 echo "   ✓ Shell config linked"
 
-# bat — Tokyo Night theme (also used by delta)
+# bat — Eldritch theme (also used by delta)
 backup_if_real ~/.config/bat
 ln -sfn "$DOTFILES_DIR/bat" ~/.config/bat
 bat cache --build >/dev/null
@@ -101,14 +101,14 @@ backup_if_real ~/.config/starship
 ln -sfn "$DOTFILES_DIR/starship" ~/.config/starship
 echo "   ✓ Starship prompt linked"
 
-# git diffs through delta (side by side, Tokyo Night). Only display settings: name/email stay per machine.
+# git diffs through delta (side by side, Eldritch). Only display settings: name/email stay per machine.
 if command -v delta &> /dev/null; then
   git config --global core.pager delta
   git config --global interactive.diffFilter 'delta --color-only'
   git config --global delta.navigate true
   git config --global delta.side-by-side true
   git config --global delta.line-numbers true
-  git config --global delta.syntax-theme tokyonight_night
+  git config --global delta.syntax-theme eldritch
   git config --global merge.conflictstyle zdiff3
   echo "   ✓ git uses delta for diffs"
 fi

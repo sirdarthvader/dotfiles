@@ -1,4 +1,4 @@
-// Slow TokyoNight-coloured aurora drifting behind the text.
+// Slow Eldritch-coloured aurora drifting behind the text.
 // Only pixels close to the background colour are tinted, so text and coloured UI stay crisp.
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     vec2 uv = fragCoord / iResolution.xy;
@@ -13,10 +13,10 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
                + sin(p.y * 4.0 - t * 2.5 + sin(p.x * 1.5 - t) * 2.0);
     band = 0.5 + 0.25 * band;
 
-    vec3 blue = vec3(0.48, 0.64, 0.97);   // #7aa2f7
-    vec3 purple = vec3(0.73, 0.60, 0.97); // #bb9af7
-    vec3 teal = vec3(0.45, 0.85, 0.80);   // #73daca
-    vec3 tint = mix(mix(blue, purple, band), teal, 0.5 + 0.5 * sin(t * 1.7 + p.x));
+    vec3 purple = vec3(0.60, 0.48, 0.98);  // #987afb
+    vec3 magenta = vec3(0.98, 0.30, 1.00); // #f94dff
+    vec3 cyan = vec3(0.02, 0.82, 0.98);    // #04d1f9
+    vec3 tint = mix(mix(purple, magenta, band), cyan, 0.5 + 0.5 * sin(t * 1.7 + p.x));
 
     fragColor = vec4(mix(term.rgb, tint, 0.10 * band * bgMask), term.a);
 }

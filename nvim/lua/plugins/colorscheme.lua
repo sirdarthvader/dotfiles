@@ -23,29 +23,29 @@ local transparent_groups = {
   "TabLineFill",
 }
 
--- Neon accents used by neo-tree.lua and ui.lua (file icons).
+-- Accents used by neo-tree.lua and ui.lua (file icons), in the Eldritch palette.
 local neon = {
-  NeoTreeDiagnosticError = { fg = "#FF2A7A", bold = true },
-  NeoTreeDiagnosticWarn = { fg = "#FFD200", bold = true },
-  NeoTreeDiagnosticInfo = { fg = "#00F0FF" },
-  NeoTreeDiagnosticHint = { fg = "#9D4EDD" },
-  NeoTreeGitAdded = { fg = "#A6E22E" },
-  NeoTreeGitModified = { fg = "#FF9F1C" },
-  NeoTreeGitDeleted = { fg = "#FF4A5A" },
-  NeoTreeGitRenamed = { fg = "#00D2FF" },
-  NeoTreeGitUntracked = { fg = "#FF55FF", italic = true },
-  NeoTreeGitIgnored = { fg = "#444B6A" },
-  NeoTreeGitUnstaged = { fg = "#FF9E64" },
-  NeoTreeGitStaged = { fg = "#73DACA" },
-  NeoTreeGitConflict = { fg = "#BB9AF7", bold = true },
+  NeoTreeDiagnosticError = { fg = "#f16c75", bold = true },
+  NeoTreeDiagnosticWarn = { fg = "#f1fc79", bold = true },
+  NeoTreeDiagnosticInfo = { fg = "#04d1f9" },
+  NeoTreeDiagnosticHint = { fg = "#987afb" },
+  NeoTreeGitAdded = { fg = "#37f499" },
+  NeoTreeGitModified = { fg = "#f1fc79" },
+  NeoTreeGitDeleted = { fg = "#f16c75" },
+  NeoTreeGitRenamed = { fg = "#04d1f9" },
+  NeoTreeGitUntracked = { fg = "#f94dff", italic = true },
+  NeoTreeGitIgnored = { fg = "#7081d0" },
+  NeoTreeGitUnstaged = { fg = "#f7c67f" },
+  NeoTreeGitStaged = { fg = "#33c57f" },
+  NeoTreeGitConflict = { fg = "#f265b5", bold = true },
 
-  NeonCyan = { fg = "#00F0FF" },
-  NeonYellow = { fg = "#FFD200" },
-  NeonTeal = { fg = "#73DACA" },
-  NeonOrange = { fg = "#FF9F1C" },
-  NeonPurple = { fg = "#BB9AF7" },
-  NeonPink = { fg = "#FF55FF" },
-  NeonRed = { fg = "#FF4A5A" },
+  NeonCyan = { fg = "#04d1f9" },
+  NeonYellow = { fg = "#f1fc79" },
+  NeonTeal = { fg = "#39ddfd" },
+  NeonOrange = { fg = "#f7c67f" },
+  NeonPurple = { fg = "#987afb" },
+  NeonPink = { fg = "#f94dff" },
+  NeonRed = { fg = "#f16c75" },
 }
 
 return {
@@ -65,6 +65,22 @@ return {
     "eldritch-theme/eldritch.nvim",
     lazy = false,
     priority = 1000,
+    -- `init` runs before any colorscheme loads, so this applies to every theme (`Space u C` to try one).
+    init = function()
+      vim.api.nvim_create_autocmd("ColorScheme", {
+        group = vim.api.nvim_create_augroup("transparent_bg", { clear = true }),
+        callback = function()
+          for _, group in ipairs(transparent_groups) do
+            local hl = vim.api.nvim_get_hl(0, { name = group, link = false })
+            hl.bg = nil
+            vim.api.nvim_set_hl(0, group, hl)
+          end
+          for group, hl in pairs(neon) do
+            vim.api.nvim_set_hl(0, group, hl)
+          end
+        end,
+      })
+    end,
     opts = {
       transparent = true,
       terminal_colors = true,
@@ -113,57 +129,8 @@ return {
     },
   },
 
-  -- Tokyonight Night — kept available (not active): `:colorscheme tokyonight-night` to compare
-  {
-    "folke/tokyonight.nvim",
-    lazy = true,
-    -- `init` runs before any colorscheme loads, so this applies to every theme, not just tokyonight.
-    init = function()
-      vim.api.nvim_create_autocmd("ColorScheme", {
-        group = vim.api.nvim_create_augroup("transparent_bg", { clear = true }),
-        callback = function()
-          for _, group in ipairs(transparent_groups) do
-            local hl = vim.api.nvim_get_hl(0, { name = group, link = false })
-            hl.bg = nil
-            vim.api.nvim_set_hl(0, group, hl)
-          end
-          for group, hl in pairs(neon) do
-            vim.api.nvim_set_hl(0, group, hl)
-          end
-        end,
-      })
-    end,
-    opts = {
-      style = "night",
-      transparent = true,
-      terminal_colors = true,
-      styles = {
-        comments = { italic = true },
-        keywords = { italic = true },
-        sidebars = "transparent",
-        floats = "transparent",
-      },
-      on_highlights = function(hl, c)
-        -- Punchier syntax + readable UI on a translucent background
-        hl.Comment = { fg = "#7f86a8", italic = true }
-        hl.LineNr = { fg = "#565f89" }
-        hl.CursorLineNr = { fg = "#c0caf5", bold = true }
-        hl.NormalFloat = { bg = "none" }
-        hl.FloatBorder = { fg = c.blue, bg = "none" }
-
-        -- Readable picker/tree colours on a transparent background
-        hl.Directory = { fg = c.blue, bold = true }
-        hl.SnacksPickerDir = { fg = c.blue, bold = true }
-        hl.SnacksPickerFile = { fg = c.fg }
-        hl.SnacksPickerPathHidden = { fg = c.comment }
-        hl.SnacksPickerGitStatusAdded = { fg = c.green }
-        hl.SnacksPickerGitStatusModified = { fg = c.yellow }
-        hl.SnacksPickerGitStatusDeleted = { fg = c.red }
-        hl.SnacksPickerGitStatusUntracked = { fg = c.magenta }
-        hl.SnacksPickerGitStatusIgnored = { fg = c.comment }
-      end,
-    },
-  },
+  -- Tokyo Night is gone: LazyVim installs it by default, so turn it off.
+  { "folke/tokyonight.nvim", enabled = false },
 
   -- Set eldritch as the active colorscheme
   {

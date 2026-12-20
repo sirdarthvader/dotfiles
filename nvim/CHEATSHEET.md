@@ -503,7 +503,7 @@ the cursor, and Insert mode, show the raw text. Markdown has no style checker.
 | `Ctrl+\ Ctrl+n`         | Leave terminal typing mode (to scroll or copy)    |
 
 After `Space q r`, Claude loses its link to nvim: type `/ide` in Claude and pick Neovim.
-Theme: **Eldritch** everywhere (bat and git diffs stay Tokyo Night). Compare the old look: `:colorscheme tokyonight-night`.
+Theme: **Eldritch** everywhere: Ghostty, tmux, nvim, the prompt, Claude's status line, bat and git diffs.
 
 ## nvim: power moves
 
