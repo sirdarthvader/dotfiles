@@ -17,3 +17,18 @@ vim.api.nvim_create_autocmd("BufWinEnter", {
     vim.opt_local.linebreak = true
   end,
 })
+
+-- Review notes (<leader>ar): draw them in the buffers they belong to.
+require("config.review").setup()
+
+-- GitHub account for this repo (Snacks' PR and issue pickers, <leader>gp; gh run from nvim).
+-- ~/.config/gh-accounts maps a repo owner to a gh account; with no file or no match, gh's active
+-- account is used. The token goes into this nvim's environment only.
+vim.system({ vim.fn.expand("~/.config/tmux/gh-for.sh"), "--account", vim.fn.getcwd() }, { text = true }, function(r)
+  local account = vim.trim(r.stdout or "")
+  if r.code ~= 0 or account == "" then return end
+  vim.system({ "gh", "auth", "token", "--user", account }, { text = true }, function(t)
+    local token = vim.trim(t.stdout or "")
+    if t.code == 0 and token ~= "" then vim.schedule(function() vim.env.GH_TOKEN = token end) end
+  end)
+end)

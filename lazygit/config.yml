@@ -1,0 +1,14 @@
+# lazygit config, linked into lazygit's config folder by setup.sh. Only the Claude commands; all else is default.
+# Both run in lazygit's terminal through an interactive zsh (your PATH, certificates, $EDITOR), with job
+# control off (+m): with it on, zsh keeps the terminal and lazygit gets suspended when it comes back.
+customCommands:
+  - key: <c-a>
+    context: files
+    description: "Claude: write the commit message, edit it, commit"
+    command: zsh -i +m -c '~/.config/tmux/ai-commit.sh'
+    output: terminal
+  - key: <c-y>
+    context: files
+    description: "Claude: run the pre-commit hook and send what fails"
+    command: zsh -i +m -c '~/.config/tmux/ai-send.sh hooks'
+    output: terminal

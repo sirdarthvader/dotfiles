@@ -90,6 +90,13 @@ ln -sfn "$DOTFILES_DIR/bat" ~/.config/bat
 bat cache --build >/dev/null
 echo "   ✓ bat theme linked"
 
+# lazygit — Claude commands in the files panel (Ctrl+a commit message, Ctrl+y hook failures)
+LG_DIR="$(lazygit --print-config-dir 2>/dev/null || echo "$HOME/Library/Application Support/lazygit")"
+mkdir -p "$LG_DIR"
+backup_if_real "$LG_DIR/config.yml"
+ln -sfn "$DOTFILES_DIR/lazygit/config.yml" "$LG_DIR/config.yml"
+echo "   ✓ lazygit config linked"
+
 # Starship prompt (zsh/zshrc points STARSHIP_CONFIG at ~/.config/starship/starship.toml)
 backup_if_real ~/.config/starship
 ln -sfn "$DOTFILES_DIR/starship" ~/.config/starship

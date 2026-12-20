@@ -45,6 +45,8 @@ Learn sections A–D first, then **Power moves** below; the rest of this file ca
 | ------------------------------ | ---------------------------- |
 | Accept / reject its change     | `<Space>ay` / `<Space>an`    |
 | Review everything that changed | `<Space>gv` (again to close) |
+| Note on a line, send all notes | `<Space>ar`, then `<Space>aR` |
+| Send a failing command to Claude | `<C-a> y`                  |
 | Commit                         | `<Space>gg` (lazygit)        |
 
 **E. Later, when you're comfortable**
@@ -407,7 +409,7 @@ Markdown files have no style checker (markdownlint is off).
 | `<Space>gv`                 | **Review all changes** side by side (diffview; again or `q` closes) — use after Claude edits |
 | `<Space>gm`                 | Review this branch vs main (what the PR will contain)                                        |
 | `<Space>gV`                 | Current file's history, commit by commit                                                     |
-| `<Space>gp` / `<Space>gi`   | GitHub PRs / issues                                                                          |
+| `<Space>gp` / `<Space>gi`   | GitHub PRs / issues: details, comments, checks, diff, review, merge (as this repo's account) |
 
 ## 13. Terminal
 
@@ -435,6 +437,10 @@ The agent runs in a tmux pane on the right of the current window (one per window
 | `<A-a>` (in any picker)           | Send the picked / `Tab`-marked files to the AI pane                                |
 | `<Space>as`                       | Choose which running AI session sends go to                                        |
 | `<Space>ay` / `<Space>an`         | Accept / reject Claude's proposed diff (or `:w` / `:q`)                            |
+| `<Space>ar`                       | **Review note** on this line, or on the selection in Visual mode; on a line that has one, edit it |
+| `<Space>al` / `<Space>aR`         | List this repo's review notes / **send them all** to Claude as one message         |
+| `<C-a> y`                         | Send the last command in this pane and its output (a failing test, a build error)  |
+| `<C-a> F`                         | Send the failing CI checks of this project's PR, with their logs                   |
 | `Tab` (insert)                    | Accept Copilot inline suggestion                                                   |
 | `Tab` (normal)                    | Jump to / apply Copilot next-edit suggestion (`<Space>uN` toggles)                 |
 
@@ -444,6 +450,9 @@ The agent runs in a tmux pane on the right of the current window (one per window
 - Next-edit suggestions: make a change (e.g. rename a variable), leave insert mode, pause. A diff appears where the follow-up edit belongs; `Tab` jumps there, `Tab` again applies. Uses the same Copilot login as ghost text, nothing to install.
 - Status bar: every tab shows its Claude's state: `⟳` working, `●` needs you, `✓` done, `✗` stopped on an error. `✓` and `✗` go away once you look at the window. Other projects that want you show as `● name` bottom-right.
 - `<C-a> b` opens the **agent board**: every Claude in every session, needs-you first, with its screen in the preview. `Enter` jumps to it (and brings a hidden AI pane back).
+- **Review notes**: while you read Claude's changes (`<Space>gv`), press `<Space>ar` on a line (or a Visual selection) and type or dictate (`Ctrl+d`) what's wrong. `Esc` keeps the note; an empty note deletes it. A pink mark and the note's start show beside the line. Nothing goes to Claude until `<Space>aR`, which sends every note of this repo in one message, each with its file, line and code. Notes work on both sides of a diff, follow the code when you edit, and stay saved per worktree until sent. `<Space>al` lists them; `:ReviewNotesClear` deletes them unsent.
+- `<C-a> y` and `<C-a> F` open an editor with exactly what will be sent. Line 1 is for your words (`Ctrl+d` dictates); `Ctrl+s` sends, `Esc` `q` cancels. They go to this window's Claude, else another Claude in this session; with none, Claude opens beside nvim. `<C-a> y` takes the last command and what it printed (long output keeps its last 300 lines).
+- The status bar shows this project's PR: `PR #128 ⟳` checks running, `✓` passed, `✗` failed (`<C-a> F` sends them), or merged / closed. It updates about once a minute.
 - `<C-a> R` opens **Claude history**: every conversation on this Mac, newest first. Type to search inside all of them; the preview shows the first prompt and the last turns. `Enter` resumes it in the folder it ran in (switching to that project's session, or jumping to it if it is still running); `Ctrl+y` copies its session id.
 - **After a restart** (reboot, or the tmux server dying) every Claude comes back on its own conversation, hidden or docked as it was. The list of Claudes is saved with the tmux layout, so it is at most 15 minutes old; `<C-a> <C-s>` saves right now.
 - When a Claude finishes or needs you and you aren't looking at it, a sound plays (different for done, needs you, error); a macOS notification fires when Ghostty isn't in front. Silence the sounds: `tmux set -g @ai_sounds off`. The Mac stays awake while any Claude is working. (Copilot CLI has none of this: it only beeps.)
@@ -551,6 +560,8 @@ Ghostty opens straight into tmux. One **session per project**, each with windows
 | `<C-a> a` / `<C-a> A`     | Toggle AI pane / pick AI tool (see section 14)                                                                       |
 | `<C-a> W`                 | AI pane ↔ its own window                                                                                             |
 | `<C-a> b`                 | Agent board: every Claude and its state; `Enter` jumps to it                                                         |
+| `<C-a> y`                 | Send the last command in this pane and its output to Claude (an editor shows it first)                               |
+| `<C-a> F`                 | Send this PR's failing CI checks, with logs, to Claude                                                               |
 | `<C-a> R`                 | Claude history: every past conversation, type to search inside them; `Enter` resumes it where it ran                 |
 | `<C-a> v`                 | New entry for today's AI note (type or dictate), `Ctrl+s` sends it to this window's Claude (see section 14)          |
 | `<C-a> \|` / `<C-a> -`    | Split pane right / below                                                                                             |
@@ -577,6 +588,8 @@ Ghostty opens straight into tmux. One **session per project**, each with windows
 | `a`                | Stage / unstage all                                                  |
 | `Enter`            | Open file diff to stage individual hunks/lines                       |
 | `c`                | Commit                                                               |
+| `Ctrl+a`           | **Claude writes the commit message** for what's staged; you edit it in nvim, save and quit to commit (empty cancels). If a hook stops the commit, `s` sends its output to Claude |
+| `Ctrl+y`           | Run the pre-commit hook on what's staged; if it fails, send the output to Claude |
 | `A`                | Amend last commit                                                    |
 | `P` / `p`          | Push / pull                                                          |
 | `n` (branches)     | New branch                                                           |

@@ -12,6 +12,20 @@ map("n", "<leader>os", notes("send_entry"), { desc = "Send entry to Claude" })
 map("n", "<leader>od", notes("dictate"), { desc = "Dictate at the cursor (vox)" })
 pcall(function() require("which-key").add({ { "<leader>o", group = "notes" } }) end)
 
+-- Review notes (lua/config/review.lua): mark up Claude's changes as you read, then send them all at once.
+local review = function(fn) return function() require("config.review")[fn]() end end
+map("n", "<leader>ar", function()
+  local l = vim.fn.line(".")
+  require("config.review").edit(l, l)
+end, { desc = "Review note: add / edit" })
+map("x", "<leader>ar", function()
+  local a, b = vim.fn.line("v"), vim.fn.line(".")
+  vim.cmd("normal! \27") -- leave Visual mode first
+  require("config.review").edit(a, b)
+end, { desc = "Review note on the selection" })
+map("n", "<leader>al", review("list"), { desc = "Review notes: list" })
+map("n", "<leader>aR", review("send"), { desc = "Review notes: send all to Claude" })
+
 -- nvim 0.13: restart in place; windows and buffers come back (ZR does the same).
 map("n", "<leader>qr", "<cmd>restart<cr>", { desc = "Restart nvim (keeps windows)" })
 

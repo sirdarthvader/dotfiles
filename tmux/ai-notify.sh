@@ -17,6 +17,9 @@
 # usage: ai-notify.sh              (hook: JSON on stdin)
 #        ai-notify.sh awake-loop   (internal: runs under caffeinate until no agent is working)
 
+# Headless helper calls (ai-commit.sh) set AI_HOOKS_OFF: they are not an agent to show.
+[[ -n ${AI_HOOKS_OFF:-} ]] && exit 0
+
 if [[ ${1:-} == awake-loop ]]; then
   while tmux list-panes -a -F '#{@ai_state}' 2>/dev/null | grep -qx working; do sleep 20; done
   exit 0

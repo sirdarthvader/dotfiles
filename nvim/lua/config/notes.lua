@@ -1,6 +1,7 @@
 -- Daily AI notes (~/notes/ai/<repo>/<day>.md, made by ~/.config/tmux/notes.sh).
 -- Every prompt sent to Claude is logged there by a Claude hook; this file adds opening notes,
--- sending an entry to this window's Claude pane, the capture popup (tmux prefix v) and dictation (vox).
+-- sending an entry to this window's Claude pane, the capture popup (tmux prefix v), dictation (vox), and
+-- M.send / M.compose, which review.lua and tmux/ai-send.sh use to send other text to Claude.
 local M = {}
 
 local notes_sh = vim.fn.expand("~/.config/tmux/notes.sh")
@@ -53,6 +54,7 @@ local function send_to_claude(origin, text, port)
   if r.code ~= 0 then return warn("Couldn't open a Claude pane: " .. vim.trim(r.stderr or "")) end
   return true
 end
+M.send = send_to_claude
 
 -- The `## ` entry around line `lnum`: first and last line (1-based) and the text to send.
 -- Logged entries ("## 14:05 · session") send their body; a hand-written heading is sent too.
@@ -168,6 +170,32 @@ function M.capture()
   vim.keymap.set("n", "q", "<cmd>qall!<cr>", vim.tbl_extend("force", o, { desc = "Keep as not sent and close" }))
   vim.api.nvim_create_autocmd("VimLeavePre", { callback = keep })
   vim.wo.winbar = " " .. vim.fn.fnamemodify(M.path(), ":h:t") .. " · Ctrl+s send · Ctrl+d dictate · Esc q keep"
+  vim.cmd.startinsert()
+end
+
+-- A popup editor opened by tmux/ai-send.sh (via `notes.sh compose`) on a file it filled in: a test's output,
+-- failing CI logs, a failed commit. Line 1 is left empty for your words (type, or Ctrl+d to dictate);
+-- Ctrl+s sends it all to the Claude of the window NOTE_ORIGIN belongs to; Esc q closes without sending.
+function M.compose()
+  local origin = vim.env.NOTE_ORIGIN
+  local buf = vim.api.nvim_get_current_buf()
+  vim.bo[buf].buftype, vim.bo[buf].filetype = "nofile", "markdown"
+  vim.b[buf].completion = false
+  pcall(function() require("persistence").stop() end)
+  local function body() return vim.trim(table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), "\n")) end
+
+  local function send()
+    if body() == "" then return warn("Nothing to send") end
+    if not send_to_claude(origin, body()) then return end
+    vim.cmd("qall!")
+  end
+
+  local o = { buffer = buf }
+  vim.keymap.set({ "n", "i" }, "<C-s>", send, vim.tbl_extend("force", o, { desc = "Send to Claude" }))
+  vim.keymap.set({ "n", "i" }, "<C-d>", M.dictate, vim.tbl_extend("force", o, { desc = "Dictate (vox)" }))
+  vim.keymap.set("n", "q", "<cmd>qall!<cr>", vim.tbl_extend("force", o, { desc = "Close without sending" }))
+  vim.wo.winbar = " " .. (vim.env.NOTE_TITLE or "send to Claude") .. " · line 1: your words · Ctrl+s send · Ctrl+d dictate · Esc q cancel"
+  vim.api.nvim_win_set_cursor(0, { 1, 0 })
   vim.cmd.startinsert()
 end
 
