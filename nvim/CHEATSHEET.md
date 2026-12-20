@@ -54,7 +54,7 @@ Learn sections A–D first, then **Power moves** below; the rest of this file ca
 | Situation                             | Keys                                               |
 | ------------------------------------- | -------------------------------------------------- |
 | Big task, give Claude the full screen | `<Space>aw` (again to put it back)                 |
-| Second task in parallel               | `wt my-task` in a shell (`wtrm my-task` when done) |
+| Second task in parallel               | `wt my-task -p "what to do"` in a shell (`wtls` lists, `wtrm my-task` when done) |
 | Reading a markdown doc                | just open it; it renders by itself                 |
 | Starting a fresh Claude task          | `/clear` in Claude (watch `ctx %` at the bottom)   |
 
@@ -460,7 +460,7 @@ The agent runs in a tmux pane on the right of the current window (one per window
 - Status line under Claude's prompt: model │ folder branch (`*` = uncommitted) │ `ctx N%` — green, yellow from 50%, red from 80% (time to `/compact` or `/clear`) │ `$1.84`, what this conversation has cost so far │ on a Pro/Max plan, `5h 42% →14:30` and `wk 12%`: usage of the 5-hour and weekly limits and when they reset, yellow from 80%. A conversation left idle for about an hour costs more to pick up again: for a new task, `/clear`.
 - Claude runs tests, lint, type checks, builds and read-only git/gh commands without asking (allowlist in `claude/settings.json`). It is **blocked** from force-push, `reset --hard`, `clean -f`, `branch -D`, `checkout .`/`restore .` and `stash drop|clear`; normal `git push` still asks.
 - Jira / GitHub: run `/mcp` once in Claude and log in to both, then e.g. "implement PROJ-123, then open a PR".
-- Parallel agents: `wt <name>` per task (shell section), one Claude in each session; `<C-a> f` or `<C-a> s` to hop between them, `wtrm <name>` when the PR is up. Two dev servers on one port clash: run one at a time or set `PORT=3001`.
+- Parallel agents: `wt <name> -p "task"` per task (shell section), one Claude in each session; `<C-a> f`, `<C-a> s` or `<C-a> b` to hop between them, `wtls` to see them all, `wtrm <name>` (or `wtclean`) when merged. Each worktree has its own `PORT`, so dev servers that read it don't clash.
 
 ### Daily AI notes
 
@@ -607,8 +607,11 @@ Ghostty opens straight into tmux. One **session per project**, each with windows
 | Command              | Action                                                                                                                                                                                                                       |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `t` / `t .`          | Pick a project / use the current dir → tmux session (code/run/shell)                                                                                                                                                         |
-| `wt <name>`          | Parallel task: fresh worktree off main + its own session `<repo>@<name>` (`.env`, `.claude/settings.local.json` and the repo's `.worktreeinclude` entries copied, `pnpm install` in run). Open Claude there with `<Space>aa` |
-| `wtrm <name>`        | Task done: remove that worktree (refuses if it has uncommitted changes), close its sessions + hidden Claude pane, delete the branch if merged. Run it from the main repo                                                     |
+| `wt <name>`          | Parallel task: fresh worktree off main + its own session `<repo>@<name>` and `PORT`. `--from <ref>` starts elsewhere, `-p "task"` starts Claude on it; gitignored `.env*` etc. copied, the repo's `orca.yaml` setup runs (else `pnpm install`) |
+| `wt --pr <n>` / `wt --issue <n>` | Worktree for PR #n (its branch) / for issue #n (Claude starts on it) |
+| `wtls`               | Every worktree: branch, changes, ahead / behind, PR, Claude, port |
+| `wtrm <name>`        | Task done: archive script, remove the worktree (refuses with uncommitted changes), close its sessions + hidden Claude pane, free its port, delete the branch if merged. Run it from the main repo |
+| `wtclean`            | Remove every merged worktree (merged branch or merged PR) after one `y`; keeps those with changes |
 | `tls`                | List tmux sessions                                                                                                                                                                                                           |
 | `lg`                 | Lazygit                                                                                                                                                                                                                      |
 | `z <name>`           | Jump to a frequently used directory (zoxide)                                                                                                                                                                                 |
@@ -672,6 +675,7 @@ Wallpaper strength is `background-image-opacity` in `ghostty/config` (0.25); dar
 | `<C-a> r`                | Reload tmux config                                       |
 | `sz`                     | Reload `~/.zshrc`                                        |
 | `make check`             | In the dotfiles repo: lint the scripts, test the git guard |
+| `make doctor`            | In the dotfiles repo: check the whole setup (links, tools, tmux, Claude hooks, GitHub accounts) |
 | `bat cache --build`      | Rebuild bat themes after adding one to `bat/themes`      |
 | `:Lazy`                  | Plugin manager (`U` update, `S` sync, `X` clean)         |
 | `:Lazy restore`          | Reinstall exact versions from `lazy-lock.json`           |

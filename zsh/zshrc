@@ -53,61 +53,70 @@ alias tls='tmux ls'
 # t: fuzzy-pick a project -> tmux session (t . = current dir)
 alias t='~/.config/tmux/sessionizer.sh'
 
-# wt <name>: parallel task in a fresh git worktree (<repo>/.claude/worktrees/<name>, branch
-# worktree-<name>, off origin's default branch; same layout as `claude -w <name>`), opened as
-# its own tmux session "<repo>@<name>" with .env files copied and `pnpm install` running in "run".
-# Remove when done: wtrm <name>
-wt() {
-  [[ -n $1 ]] || { echo "usage: wt <name>"; return 1; }
-  local common root dir base install=""
-  common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || { echo "wt: not in a git repo"; return 1; }
-  root=${common%/.git}
-  dir="$root/.claude/worktrees/$1"
-  if [[ ! -d $dir ]]; then
-    git -C "$root" fetch -q origin 2>/dev/null
-    base=$(git -C "$root" symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null || echo HEAD)
-    git -C "$root" worktree add --no-track -b "worktree-$1" "$dir" "$base" || return
-    for f in "$root"/.env*(N); do cp "$f" "$dir/"; done
-    # Other gitignored files a fresh checkout lacks: Claude's local permissions, plus whatever the
-    # repo lists in .worktreeinclude (gitignore syntax, the same file `claude -w` reads).
-    local p
-    for p in .claude/settings.local.json ${(f)"$([[ -f $root/.worktreeinclude ]] &&
-      git -C "$root" ls-files -oi --directory --exclude-from=.worktreeinclude)"}; do
-      [[ -e $root/$p ]] && git -C "$root" check-ignore -q -- "$p" || continue
-      p=${p%/}
-      mkdir -p "$dir/${p:h}" && cp -R "$root/$p" "$dir/${p:h}/"
-    done
-    [[ -f $dir/pnpm-lock.yaml ]] && install="pnpm install"
-  fi
-  ~/.config/tmux/sessionizer.sh "$dir" "$install"
-}
+# Parallel tasks in git worktrees (tmux/wt.sh, `wt --help`): one task = one worktree = one branch = one
+# tmux session = one Claude. wt <name> [--from <ref>] [-p "<task>"], wt --pr <n>, wt --issue <n>;
+# wtls lists them, wtrm <name> removes one, wtclean removes every merged one (after asking).
+wt() { ~/.config/tmux/wt.sh new "$@"; }
+wtls() { ~/.config/tmux/wt.sh ls; }
+wtrm() { ~/.config/tmux/wt.sh rm "$@"; }
+wtclean() { ~/.config/tmux/wt.sh clean; }
 
-# wtrm <name>: undo `wt <name>` when the task is done. Removes the worktree (git refuses if it has
-# uncommitted changes, and then nothing else happens), closes its tmux sessions and stashed Claude
-# pane, and deletes the branch only if it's merged (otherwise prints the command to force it).
-wtrm() {
-  [[ -n $1 ]] || { echo "usage: wtrm <name>"; return 1; }
-  local common root dir session pane cwd ai=()
-  common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || { echo "wtrm: not in a git repo"; return 1; }
-  root=${common%/.git}
-  dir="$root/.claude/worktrees/$1"
-  [[ -d $dir ]] || { echo "wtrm: no worktree at $dir"; return 1; }
-  [[ $PWD/ != "$dir"/* ]] || { echo "wtrm: run this from outside the worktree (e.g. the main repo)"; return 1; }
-  # Claude panes hidden by prefix a live in the "_ai" session; find this worktree's before it's gone.
-  if [[ -n ${TMUX:-} ]]; then
-    while read -r pane cwd; do [[ $cwd/ != "$dir"/* ]] || ai+=("$pane"); done \
-      < <(tmux list-panes -s -t "=_ai" -F '#{pane_id} #{pane_current_path}' 2>/dev/null)
+# Per-repo environment, updated when you cd into another repo. Same rules as tmux/dir-env.sh (which
+# ai.sh uses for Claude panes), in plain zsh so a new shell stays fast (no git or bash calls):
+#   GH_TOKEN   the GitHub account for the repo's owner, from ~/.config/gh-accounts ("<owner glob> <account>")
+#   PORT, ORCA_ROOT_PATH, ORCA_WORKTREE_PATH, ORCA_WORKSPACE_NAME   in a worktree made by wt
+typeset -gA _dir_env_tokens # account -> token, asked from gh once per shell
+typeset -ga _dir_env_keys
+typeset -g _dir_env_top=-
+_dir_env() {
+  local top=${PWD:A} common gitdir url owner pattern acct rest root name port
+  while [[ $top != / && ! -e $top/.git ]]; do top=${top:h}; done
+  [[ $top == / ]] && top=""
+  [[ $top == "$_dir_env_top" ]] && return 0
+  _dir_env_top=$top
+  (( ${#_dir_env_keys} )) && unset $_dir_env_keys
+  _dir_env_keys=()
+  [[ -n $top ]] || return 0
+  local accounts=${XDG_CONFIG_HOME:-$HOME/.config}/gh-accounts
+  if [[ -f $accounts ]]; then
+    common=$top/.git # a worktree's .git is a file pointing into the main repo's .git/worktrees/<name>
+    if [[ -f $common ]]; then
+      gitdir=$(<$common)
+      gitdir=${gitdir#gitdir: }
+      [[ $gitdir == /* ]] || gitdir=$top/$gitdir
+      common=${gitdir%/worktrees/*}
+    fi
+    url=$(awk '/^\[remote "origin"\]/ { r = 1; next } /^\[/ { r = 0 } r && $1 == "url" { print $3; exit }' "$common/config" 2>/dev/null)
+    if [[ $url == *github.com[:/]* ]]; then
+      owner=${${url#*github.com[:/]}%%/*}
+      while read -r pattern acct rest; do
+        [[ -z $pattern || $pattern == \#* || -z $acct ]] && continue
+        [[ $owner == ${~pattern} ]] || continue
+        [[ -n ${_dir_env_tokens[$acct]} ]] || _dir_env_tokens[$acct]=$(gh auth token --user "$acct" 2>/dev/null)
+        if [[ -n ${_dir_env_tokens[$acct]} ]]; then
+          export GH_TOKEN=${_dir_env_tokens[$acct]}
+          _dir_env_keys+=(GH_TOKEN)
+        fi
+        break
+      done <"$accounts"
+    fi
   fi
-  git -C "$root" worktree remove "$dir" || return
-  if [[ -n ${TMUX:-} ]]; then
-    session=$(tr '.:' '__' <<<"${root:t}@$1") # same naming as sessionizer.sh
-    tmux kill-session -t "=_popup_$session" 2>/dev/null
-    tmux kill-session -t "=$session" 2>/dev/null
-    for pane in $ai; do tmux kill-pane -t "$pane" 2>/dev/null; done
+  if [[ $top == */.claude/worktrees/* ]]; then
+    root=${top%%/.claude/worktrees/*}
+    name=${${top#$root/.claude/worktrees/}%%/*}
+    export ORCA_ROOT_PATH=$root ORCA_WORKTREE_PATH=$root/.claude/worktrees/$name ORCA_WORKSPACE_NAME=$name
+    _dir_env_keys+=(ORCA_ROOT_PATH ORCA_WORKTREE_PATH ORCA_WORKSPACE_NAME)
+    port=$(awk -F'\t' -v d="$root/.claude/worktrees/$name" '$2 == d { print $1; exit }' "${XDG_STATE_HOME:-$HOME/.local/state}/wt/ports" 2>/dev/null)
+    if [[ -n $port ]]; then
+      export PORT=$port
+      _dir_env_keys+=(PORT)
+    fi
   fi
-  git -C "$root" branch -d "worktree-$1" 2>/dev/null ||
-    echo "wtrm: kept branch worktree-$1 (not merged). Delete it with: git branch -D worktree-$1"
+  return 0
 }
+autoload -Uz add-zsh-hook
+add-zsh-hook chpwd _dir_env
+_dir_env
 
 # ============================================================
 # ALIASES

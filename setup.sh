@@ -7,6 +7,9 @@
 set -e
 echo "🚀 Setting up your dev environment..."
 
+# The directory this script lives in
+DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 # ── macOS only ────────────────────────────────────────────
 if [ "$(uname -s)" != "Darwin" ]; then
   echo "This setup is for macOS."
@@ -30,8 +33,7 @@ for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do
 done
 
 echo "📦 Installing CLI tools..."
-brew install neovim tmux fzf fd ripgrep zoxide yazi lazygit node tree-sitter-cli eza bat starship mise imagemagick jq git-delta shellcheck
-brew install --cask font-fira-code
+brew bundle --no-upgrade --file "$DOTFILES_DIR/Brewfile" # the list of tools; installed ones are left as they are
 [ -d /Applications/Ghostty.app ] || brew install --cask ghostty
 
 # ── oh-my-zsh + the two plugins zsh/zshrc loads ───────────
@@ -45,9 +47,6 @@ ZSH_PLUGINS=~/.oh-my-zsh/custom/plugins
   git clone --depth 1 https://github.com/zsh-users/zsh-autosuggestions $ZSH_PLUGINS/zsh-autosuggestions
 [ -d $ZSH_PLUGINS/fast-syntax-highlighting ] ||
   git clone --depth 1 https://github.com/zdharma-continuum/fast-syntax-highlighting $ZSH_PLUGINS/fast-syntax-highlighting
-
-# ── Get the directory this script lives in ────────────────
-DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # ── Symlink configs ───────────────────────────────────────
 echo "🔗 Linking config files..."
@@ -167,4 +166,5 @@ echo "  4. Run 'claude auth login' in terminal to sign in to Claude Code, then /
 echo "  5. Open Ghostty (auto-attaches tmux), then prefix + I to install tmux plugins; use 't' or prefix + f to open a project"
 echo "  6. Set your git name/email and mise runtimes by hand: README.md, 'Not in this repo'"
 echo "  7. Work machine only: put work aliases and certificates in ~/.zshrc.local (README.md, 'Work settings')"
+echo "  8. Run 'make doctor' to check everything is in place"
 echo ""

@@ -40,6 +40,8 @@ open() {
     env=(-e "CLAUDE_CODE_SSE_PORT=$CLAUDE_CODE_SSE_PORT" -e ENABLE_IDE_INTEGRATION=true)
   fi
   [[ -z ${AI_PROMPT:-} ]] || env+=(-e "AI_PROMPT=$AI_PROMPT")
+  # This repo's GitHub account, and a worktree's PORT / ORCA_* paths (dir-env.sh).
+  while IFS= read -r kv; do [[ -z $kv ]] || env+=(-e "$kv"); done < <(~/.config/tmux/dir-env.sh "$dir" 2>/dev/null || true)
   ai=$(tmux split-window ${env[@]+"${env[@]}"} -h -l "$width" -t "$target" -c "$dir" -P -F '#{pane_id}' "$1")
   tmux set -w -t "$win" @ai_pane "$ai"
   tmux set -p -t "$ai" @ai_window "$win"
@@ -112,8 +114,10 @@ case $action in
     if [[ -z $ai ]]; then
       open "$cmd"
     else
-      tmux new-window -t "$(tmux display -p -t "$win" '#{session_id}'):" -n resumed \
-        -c "$(tmux display -p -t "$target" '#{pane_current_path}')" "$cmd"
+      dir=$(tmux display -p -t "$target" '#{pane_current_path}')
+      env=()
+      while IFS= read -r kv; do [[ -z $kv ]] || env+=(-e "$kv"); done < <(~/.config/tmux/dir-env.sh "$dir" 2>/dev/null || true)
+      tmux new-window ${env[@]+"${env[@]}"} -t "$(tmux display -p -t "$win" '#{session_id}'):" -n resumed -c "$dir" "$cmd"
     fi
     ;;
   *) echo "usage: ai.sh toggle|show|focus|pop|pick|ask|resume [pane-id]" >&2; exit 1 ;;

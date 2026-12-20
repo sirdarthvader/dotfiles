@@ -15,8 +15,8 @@ Every key and command is listed in **[`nvim/CHEATSHEET.md`](nvim/CHEATSHEET.md)*
 
 | Folder | Linked to | What |
 | --- | --- | --- |
-| `zsh/zshrc` | `~/.zshrc` | oh-my-zsh, starship, aliases, fzf/bat/eza/zoxide, `wt` / `wtrm` worktree functions. Loads `~/.zshrc.local` last, if it exists |
-| `tmux/` | `~/.config/tmux`, `~/.tmux.conf` | Config (prefix `Ctrl+a`), project sessionizer, AI pane, agent states and board (`ai-notify.sh`, `ai-board.sh`), Claude history and resume after a restart (`ai-history.sh`, `ai-restore.sh`), scratch popup, close-project cleanup, daily AI notes (`notes.sh`) |
+| `zsh/zshrc` | `~/.zshrc` | oh-my-zsh, starship, aliases, fzf/bat/eza/zoxide, `wt` / `wtls` / `wtrm` / `wtclean`, the per-repo environment (GitHub account, worktree `PORT`). Loads `~/.zshrc.local` last, if it exists |
+| `tmux/` | `~/.config/tmux`, `~/.tmux.conf` | Config (prefix `Ctrl+a`), project sessionizer, AI pane, agent states and board (`ai-notify.sh`, `ai-board.sh`), Claude history and resume after a restart (`ai-history.sh`, `ai-restore.sh`), scratch popup, close-project cleanup, daily AI notes (`notes.sh`), worktrees (`wt.sh`), sends to Claude (`ai-send.sh`), PR status, GitHub account per repo (`gh-for.sh`, `dir-env.sh`) |
 | `nvim/` | `~/.config/nvim` | LazyVim config + the cheatsheet |
 | `ghostty/` | `~/.config/ghostty` | Eldritch theme (`themes/Eldritch`), keys, auto-attach to tmux, shuffled wallpaper |
 | `starship/` | `~/.config/starship` | Prompt |
@@ -24,8 +24,10 @@ Every key and command is listed in **[`nvim/CHEATSHEET.md`](nvim/CHEATSHEET.md)*
 | `bat/` | `~/.config/bat` | Tokyo Night theme (bat and delta) |
 | `claude/hooks/`, `claude/statusline.sh` | `~/.claude/hooks`, `~/.claude/statusline.sh` | Git guardrail hook (and its test cases), prompt log hook (daily AI notes), status line |
 | `claude/settings.json` | merged into `~/.claude/settings.json` | Status line, hooks, permission allowlist (the rest of your settings stay) |
+| `Brewfile` | (read by `setup.sh`) | Every tool `setup.sh` installs with Homebrew |
+| `doctor.sh`, `Makefile` | (run them here) | `make doctor` checks the setup; `make check` lints and tests before a commit |
 
-`setup.sh` also installs the tools with Homebrew, oh-my-zsh and its two plugins, TPM and Claude Code. It sets
+`setup.sh` also installs the tools in `Brewfile` with Homebrew (`brew bundle`, leaving installed ones as they are), oh-my-zsh and its two plugins, TPM and Claude Code. It sets
 git's diff display to delta, and adds two lines to the global git ignore (`~/.config/git/ignore`):
 `**/.claude/worktrees/` and `**/.claude/settings.local.json`.
 
@@ -43,6 +45,8 @@ git's diff display to delta, and adds two lines to the global git ignore (`~/.co
 4. **Open Ghostty.** It starts tmux. Press `Ctrl+a` then `I` (capital i) to install the tmux plugins.
 5. **Open `nvim` once** so the plugins install, then `:Copilot auth`.
 6. **Sign in to Claude**: `claude auth login`, then `/mcp` inside Claude to connect Jira and GitHub.
+7. **Sign in to GitHub**: `gh auth login` (once per account; see "GitHub account per repo" below).
+8. **Check it**: `make doctor` (see "Check it worked").
 
 ### Not in this repo (on purpose; do these by hand)
 
@@ -60,7 +64,8 @@ The repo is public, so it holds nothing personal, secret or work-internal.
 - **Work settings**: see the next section.
 - **GitHub account per repo**: `~/.config/gh-accounts`, one `<owner> <gh account>` line per GitHub owner
   (globs work, like `my-company-*`). PR status, `Ctrl+a F` and nvim's GitHub pickers then use that account
-  for those repos, whatever account `gh auth switch` made active. Without the file, the active account is used.
+  for those repos, whatever account `gh auth switch` made active, and so do your shells and Claude panes
+  (`GH_TOKEN` follows the repo you are in). Without the file, the active account is used.
 - **Daily AI notes** are written to `~/notes/ai/<repo>/<date>.md` (made on first use; they hold your
   prompts, so they stay out of this repo). Dictating in the notes popup (`Ctrl+a v`, then `Ctrl+d`) needs
   `vox` on PATH (a separate local Whisper CLI, installed by hand); without it, type, or use `/voice` in Claude.
@@ -79,45 +84,77 @@ shows up in `git status` anyway, move it to `~/.zshrc.local` and don't commit it
 
 ### Check it worked
 
-In a new Ghostty window:
+In a new Ghostty window, in this repo: **`make doctor`**. It checks, and changes nothing:
 
-```sh
-whence -w wt wtrm t        # wt: function, wtrm: function, t: alias
-readlink ~/.zshrc ~/.config/tmux ~/.config/nvim ~/.config/starship   # all point into this repo
-git config --global core.pager                                        # delta
-grep worktrees ~/.config/git/ignore                                   # **/.claude/worktrees/
-```
+- every link `setup.sh` makes, and every tool in `Brewfile` (plus `gh` being new enough, and which `gh` comes first);
+- tmux: plugins loaded, sessions saved in the last 30 minutes, the AI keys bound;
+- Claude Code: every hook and the status line in `~/.claude/settings.json`, and the git guard's test cases;
+- git (delta, the global ignore lines, your identity), each GitHub account in `~/.config/gh-accounts`, and how
+  fast zsh starts.
 
-Then `t` (or `Ctrl+a` `f`) opens the project picker, and `Ctrl+a` `a` opens Claude beside nvim.
+Each line is `✓` fine, `!` worth a look, or `✗` broken, with the fix beside it. It exits 1 when anything is broken.
 
-About 15 minutes after tmux starts, `ls ~/.local/share/tmux/resurrect` lists a save file: sessions are
-saved every 15 minutes and come back after a restart, each Claude on its own conversation. An empty folder means the tmux plugins didn't load
-(press `Ctrl+a` `I` again).
+Then `t` (or `Ctrl+a` `f`) opens the project picker, and `Ctrl+a` `a` opens Claude beside nvim. Sessions are
+saved every 15 minutes and come back after a restart, each Claude on its own conversation.
 
 ## Before a commit
 
-`make check` lints the shell scripts (shellcheck), checks `zsh/zshrc` parses, and runs the git guard hook
+`make check` lints the shell scripts (shellcheck, which also covers `doctor.sh`), checks `zsh/zshrc` parses, and runs the git guard hook
 against `claude/hooks/block-dangerous-git.cases`. Add a line to that file when you change the hook.
 
 ## Parallel tasks with git worktrees
 
 One task = one worktree = one branch = one tmux session = one Claude. They can't see each other's files.
+`wt --help` shows every option.
 
-1. In a shell in the repo: **`wt <name>`**. This
-   - creates `<repo>/.claude/worktrees/<name>` on a new branch `worktree-<name>`, off origin's default branch
-     (the same layout `claude -w <name>` uses);
-   - copies the gitignored files a fresh checkout lacks: `.env*`, `.claude/settings.local.json`, and anything
-     listed in the repo's `.worktreeinclude` (gitignore syntax, the same file `claude -w` reads);
-   - opens tmux session `<repo>@<name>` (windows `code`, `run`, `shell`) with `pnpm install` in `run`.
-2. `Ctrl+a` `a` opens Claude in it. Switch tasks with `Ctrl+a` `f` (picker) or `Ctrl+a` `S` (last session).
-   Each tab shows its Claude's state (`⟳` working, `●` needs you, `✓` done, `✗` error), and `Ctrl+a` `b` opens
-   the agent board: every Claude in every session, the ones that need you first.
-3. When the PR is up, from the main repo: **`wtrm <name>`**. It removes the worktree (git refuses if there
-   are uncommitted changes, and then nothing else happens), closes its sessions and hidden Claude pane, and
-   deletes the branch only if it's merged.
+1. In a shell in the repo, start the task:
+   - **`wt <name>`**: a new branch `worktree-<name>` in `<repo>/.claude/worktrees/<name>`, off origin's default
+     branch (the layout `claude -w <name>` uses). `--from <ref>` starts it from another branch, a commit, or a
+     branch that is only on origin.
+   - **`wt --pr 123`**: check out PR #123's branch, to review it or fix it (worktree `pr-123`).
+   - **`wt --issue 45`**: a new branch for issue #45, with Claude started on the issue (worktree `issue-45`).
+   - Add **`-p "<task>"`** to any of them: Claude opens beside nvim with the task as its first message.
 
-Still shared between worktrees: dev server ports (run one at a time, or `PORT=3001`), anything outside the
-repo (`~/.claude`, Docker, local services), and the pnpm store (that part is good: installs are fast).
+   It copies the gitignored files a fresh checkout lacks (`.env*`, `.claude/settings.local.json`, and what
+   `.worktreeinclude` lists) as instant APFS clones, and opens session `<repo>@<name>` with windows `code`
+   (nvim), `run` and `shell`. Each worktree gets its **own `PORT`** (3001, 3002…), so dev servers that read
+   `PORT` don't clash; `PORT` and `ORCA_ROOT_PATH` / `ORCA_WORKTREE_PATH` / `ORCA_WORKSPACE_NAME` are set in
+   its session and in any shell that `cd`s into it.
+2. Switch tasks with `Ctrl+a` `f` (picker), `Ctrl+a` `S` (last session) or `Ctrl+a` `b` (agent board). Each tab
+   shows its Claude's state (`⟳` working, `●` needs you, `✓` done, `✗` error).
+3. **`wtls`** lists every worktree of the repo: branch, uncommitted changes, commits ahead and behind
+   origin's default branch, PR state, Claude's state and port.
+4. When the work is merged, from the main repo: **`wtrm <name>`** removes one (git refuses if there are
+   uncommitted changes), closes its sessions and hidden Claude pane, frees its port, and deletes the branch if
+   it's merged. **`wtclean`** finds every merged worktree (merged into the default branch, or its PR merged
+   on GitHub), shows the list, and removes them all after one `y`. It keeps any with uncommitted changes, and
+   ones that never got a commit of their own.
 
-Nested worktrees are safe in Nx monorepos: Nx respects the global git ignore, so it doesn't see a worktree's
-projects as duplicates.
+### orca.yaml: let the repo set its worktrees up
+
+A repo can put an `orca.yaml` at its root, the same file the Orca app reads, so a repo set up for one works
+in both. Every key is optional:
+
+```yaml
+scripts:
+  setup: |                        # runs in the run window of a new worktree (bash, stops at the first error)
+    pnpm install
+    cp "$ORCA_ROOT_PATH/.env.local" .
+  archive: docker compose down    # runs in the worktree before wtrm removes it; if it fails, wtrm asks
+setupAgentStartupPolicy: wait-for-setup   # a Claude started with -p waits until setup succeeds
+defaultTabs:                      # windows to open in place of "shell"
+  - title: dev
+    command: pnpm dev
+    color: "#37f499"
+worktree:
+  sharedDirectories:              # gitignored folders linked from the main checkout, not copied
+    - .cache
+```
+
+Setup, the startup policy and the tabs come from the new worktree's own `orca.yaml`; the archive script and
+shared folders come from the main checkout's. Without a setup script, `pnpm install` runs when the repo has
+`pnpm-lock.yaml`. `wt` reads the file with the Ruby that comes with macOS (or `yq` if Ruby is missing).
+
+Still shared between worktrees: anything outside the repo (`~/.claude`, Docker, local services) and the pnpm
+store (that part is good: installs are fast). Nested worktrees are safe in Nx monorepos: Nx respects the global
+git ignore, so it doesn't see a worktree's projects as duplicates.

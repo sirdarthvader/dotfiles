@@ -30,7 +30,9 @@ case ${1:-} in
       if [[ -n $owner ]]; then
         # ai.sh's pane: Claude is the pane's own process, as when prefix a opened it.
         owner_id=$(tmux display -p -t "=$owner" '#{window_id}' 2>/dev/null) || continue
-        tmux respawn-pane -k -t "$id" -c "$cwd" "claude --ide --resume $sid || claude --ide"
+        env=()
+        while IFS= read -r kv; do [[ -z $kv ]] || env+=(-e "$kv"); done < <(~/.config/tmux/dir-env.sh "$cwd" 2>/dev/null || true)
+        tmux respawn-pane -k ${env[@]+"${env[@]}"} -t "$id" -c "$cwd" "claude --ide --resume $sid || claude --ide"
         tmux set -w -t "$owner_id" @ai_pane "$id" \; set -p -t "$id" @ai_window "$owner_id"
       else
         # A Claude you started by hand in a shell: type the command, so the shell stays under it.
