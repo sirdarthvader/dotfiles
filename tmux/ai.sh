@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # One AI pane (claude/copilot) per tmux window, docked on the right or popped out
 # into its own window. It's always the same process, so the conversation survives.
-# usage: ai.sh toggle|show|focus|pop|pick [pane-id]
+# usage: ai.sh toggle|show|focus|pop|pick|ask [pane-id]
 #   toggle  open (claude) / hide / bring back (jumps to it when popped out)
 #   show    bring back a hidden pane without moving focus (used by nvim sends)
 #   focus   show + select it
 #   pop     move it between docked and its own "ai" window
 #   pick    fzf: choose tool, continue or resume
+#   ask     no AI pane yet: open claude with $AI_PROMPT as its first message, focus stays put
+#           (exits 1 when a pane exists; the caller pastes into it instead). Used by notes.lua.
 set -euo pipefail
 
 action=${1:-toggle}
@@ -35,6 +37,7 @@ open() {
   if [[ -n ${CLAUDE_CODE_SSE_PORT:-} ]]; then
     env=(-e "CLAUDE_CODE_SSE_PORT=$CLAUDE_CODE_SSE_PORT" -e ENABLE_IDE_INTEGRATION=true)
   fi
+  [[ -z ${AI_PROMPT:-} ]] || env+=(-e "AI_PROMPT=$AI_PROMPT")
   ai=$(tmux split-window ${env[@]+"${env[@]}"} -h -l "$width" -t "$target" -c "$dir" -P -F '#{pane_id}' "$1")
   tmux set -w -t "$win" @ai_pane "$ai"
   tmux set -p -t "$ai" @ai_window "$win"
@@ -95,5 +98,12 @@ case $action in
       fzf --prompt='ai> ' --no-multi --reverse) || exit 0
     open "$choice"
     ;;
-  *) echo "usage: ai.sh toggle|show|focus|pop|pick [pane-id]" >&2; exit 1 ;;
+  ask)
+    [[ -z $ai ]] || exit 1
+    # The prompt travels in the pane's environment, so no quoting can break it.
+    # shellcheck disable=SC2016
+    open 'p=$AI_PROMPT; unset AI_PROMPT; exec claude --ide -- "$p"'
+    tmux select-pane -t "$target"
+    ;;
+  *) echo "usage: ai.sh toggle|show|focus|pop|pick|ask [pane-id]" >&2; exit 1 ;;
 esac

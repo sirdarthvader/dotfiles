@@ -28,18 +28,6 @@ end
 
 function M.search() Snacks.picker.grep({ cwd = M.root }) end
 
--- The Claude pane of the window that owns `origin` (any pane id), or nil with a warning.
-local function claude_pane(origin)
-  if not origin then return warn("Not inside tmux") end
-  local owner = tmux({ "show", "-pqv", "-t", origin, "@ai_window" })
-  if owner ~= "" then origin = owner end
-  local ai = tmux({ "show", "-wqv", "-t", origin, "@ai_pane" })
-  if ai == "" or tmux({ "display", "-p", "-t", ai, "#{pane_id}" }) ~= ai then
-    return warn("No Claude pane in this window. Open one with <C-a> a, then send again.")
-  end
-  return ai, origin
-end
-
 -- Paste text into the Claude pane and press Enter (Claude's hook then logs it in today's note).
 local function paste(ai, origin, text)
   vim.system({ ai_sh, "show", origin }):wait()
@@ -47,6 +35,23 @@ local function paste(ai, origin, text)
   tmux({ "paste-buffer", "-p", "-d", "-b", "notes", "-t", ai })
   vim.wait(200) -- let Claude take in the paste before Enter
   tmux({ "send-keys", "-t", ai, "Enter" })
+end
+
+-- Send text to the Claude pane of the window that owns `origin` (any pane id). With no Claude pane
+-- there yet, open one with the text as its first message. `port` pins a new Claude to this nvim.
+-- Returns true once the text is on its way, nil with a warning otherwise.
+local function send_to_claude(origin, text, port)
+  if not origin then return warn("Not inside tmux") end
+  local owner = tmux({ "show", "-pqv", "-t", origin, "@ai_window" })
+  if owner ~= "" then origin = owner end
+  local ai = tmux({ "show", "-wqv", "-t", origin, "@ai_pane" })
+  if ai ~= "" and tmux({ "display", "-p", "-t", ai, "#{pane_id}" }) == ai then
+    paste(ai, origin, text)
+    return true
+  end
+  local r = vim.system({ ai_sh, "ask", origin }, { env = { AI_PROMPT = text, CLAUDE_CODE_SSE_PORT = port } }):wait()
+  if r.code ~= 0 then return warn("Couldn't open a Claude pane: " .. vim.trim(r.stderr or "")) end
+  return true
 end
 
 -- The `## ` entry around line `lnum`: first and last line (1-based) and the text to send.
@@ -64,17 +69,22 @@ local function entry_at(lnum)
   return first, last, body
 end
 
--- <leader>os: send the entry under the cursor to this window's Claude, and take it out of the note
--- (the hook writes it back as sent, at the bottom).
+-- <leader>os: send the entry under the cursor to this window's Claude (opened if it isn't yet), and
+-- take it out of the note (the hook writes it back as sent, at the bottom).
 function M.send_entry()
   vim.cmd.checktime()
   local first, last, text = entry_at(vim.fn.line("."))
   if not first or text == "" then return warn("Put the cursor in a ## entry first") end
-  local ai, origin = claude_pane(vim.env.TMUX_PANE)
-  if not ai then return end
+  if not vim.env.TMUX_PANE then return warn("Not inside tmux") end
   vim.api.nvim_buf_set_lines(0, first - 1, last, false, {})
   vim.cmd("silent write")
-  paste(ai, origin, text)
+  -- claudecode.nvim's port, so a Claude opened by this send is connected to this nvim.
+  local ok, claudecode = pcall(require, "claudecode")
+  local port = ok and claudecode.state.port and tostring(claudecode.state.port) or nil
+  if not send_to_claude(vim.env.TMUX_PANE, text, port) then
+    vim.cmd("silent undo | silent write") -- not sent: put the entry back
+    return
+  end
   vim.defer_fn(function() vim.cmd.checktime() end, 1500)
 end
 
@@ -127,7 +137,7 @@ function M.dictate()
 end
 
 -- The tmux popup (prefix v, via `notes.sh capture <pane>`): an empty entry, in insert mode so dictated
--- words go in as text. <C-s> sends it to the Claude pane of the window it was opened from. Closing it
+-- words go in as text. <C-s> sends it to the Claude pane of the window it was opened from (opening one if needed). Closing it
 -- any other way keeps a non-empty entry in today's note, marked "not sent".
 function M.capture()
   local origin = vim.env.NOTE_ORIGIN
@@ -147,10 +157,8 @@ function M.capture()
 
   local function send()
     if body() == "" then return warn("Nothing to send yet") end
-    local ai, owner = claude_pane(origin)
-    if not ai then return end
+    if not send_to_claude(origin, body()) then return end
     handled = true
-    paste(ai, owner, body())
     vim.cmd("qall!")
   end
 
