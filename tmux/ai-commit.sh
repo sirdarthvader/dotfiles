@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# lazygit Ctrl+a: Claude writes the commit message for what is staged, you edit it in $EDITOR, then it
+# lazygit Ctrl+g: Claude writes the commit message for what is staged, you edit it in $EDITOR, then it
 # commits. If a git hook stops the commit, press s to send the hook's output to this project's Claude.
 # lazygit runs it through an interactive zsh (lazygit/config.yml), for your PATH and certificates.
 # The Claude call is headless: no tools, not saved in history, not logged in your notes (AI_HOOKS_OFF).
@@ -37,11 +37,14 @@ msg=$(sed -e '/^```/d' <<<"$msg") # in case it added code fences anyway
 
 {
   printf '%s\n\n' "$msg"
-  echo "# Edit the message, then save and quit to commit. An empty message cancels."
+  echo "# Edit the message, then save and quit to commit. An empty message, or :cq, cancels."
   echo "# Staged:"
   git diff --cached --stat | sed 's/^/#/'
 } >"$msg_file"
-"${EDITOR:-nvim}" "$msg_file"
+if ! "${EDITOR:-nvim}" "$msg_file"; then
+  echo "The editor quit with an error (:cq): nothing committed."
+  exit 0
+fi
 
 if ! grep -qv '^[[:space:]]*\(#.*\)\{0,1\}$' "$msg_file"; then
   echo "Empty message: nothing committed."

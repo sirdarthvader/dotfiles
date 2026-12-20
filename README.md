@@ -6,8 +6,8 @@ A terminal-first setup on macOS: **Ghostty → tmux → Neovim (LazyVim) + Claud
 fzf, bat, eza, zoxide and yazi around it. One tmux session per project, one Claude per task, and git
 worktrees so parallel tasks never touch each other.
 
-Every key and command is listed in **[`nvim/CHEATSHEET.md`](nvim/CHEATSHEET.md)** (start with its
-"Start here" section).
+Every key and command is in **[`nvim/CHEATSHEET.md`](nvim/CHEATSHEET.md)**. Start with its Part 1: seven
+short lessons, one a day. Part 2 is the full reference.
 
 ## What's in here
 
@@ -20,7 +20,7 @@ Every key and command is listed in **[`nvim/CHEATSHEET.md`](nvim/CHEATSHEET.md)*
 | `nvim/` | `~/.config/nvim` | LazyVim config + the cheatsheet |
 | `ghostty/` | `~/.config/ghostty` | Eldritch theme (`themes/Eldritch`), keys, auto-attach to tmux, shuffled wallpaper |
 | `starship/` | `~/.config/starship` | Prompt |
-| `lazygit/config.yml` | lazygit's config folder | Claude commands: `Ctrl+a` commit message, `Ctrl+y` send hook failures |
+| `lazygit/config.yml` | lazygit's config folder | Claude commands: `Ctrl+g` commit message, `Ctrl+y` send hook failures |
 | `bat/` | `~/.config/bat` | Tokyo Night theme (bat and delta) |
 | `claude/hooks/`, `claude/statusline.sh` | `~/.claude/hooks`, `~/.claude/statusline.sh` | Git guardrail hook (and its test cases), prompt log hook (daily AI notes), status line |
 | `claude/settings.json` | merged into `~/.claude/settings.json` | Status line, hooks, permission allowlist (the rest of your settings stay) |

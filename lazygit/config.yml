@@ -2,7 +2,7 @@
 # Both run in lazygit's terminal through an interactive zsh (your PATH, certificates, $EDITOR), with job
 # control off (+m): with it on, zsh keeps the terminal and lazygit gets suspended when it comes back.
 customCommands:
-  - key: <c-a>
+  - key: <c-g>
     context: files
     description: "Claude: write the commit message, edit it, commit"
     command: zsh -i +m -c '~/.config/tmux/ai-commit.sh'
