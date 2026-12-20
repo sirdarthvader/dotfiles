@@ -23,21 +23,25 @@ macos-option-as-alt = left
 
 # Window
 macos-titlebar-style = transparent
-# Glass look: the system wallpaper shows through, blurred. This blur hides background-image (below).
-# To go back to the Ghostty wallpaper: opacity 1, blur 8, and uncomment the three lines below.
-background-opacity = 0.75
-background-blur = macos-glass-regular
 window-save-state = always
 maximize = true
 confirm-close-surface = false
 quick-terminal-position = center
 
-# Background image, shuffled from ~/Wallpapers by shuffle-bg.sh into wallpaper.conf (gitignored)
-# Disabled for now (glass look above).
-# background-image-fit = cover
-# 0.25 lets the art show through like in the Eldritch look; dark, low-contrast images read best
-# background-image-opacity = 0.25
-# config-file = ?wallpaper.conf
+# Look: Cmd+Shift+L switches between two (ghostty/look.sh writes look.conf, gitignored, then reloads):
+#   wallpaper  opaque, a picture from ~/Wallpapers behind the text. Works in full screen. It is the look
+#              set here, and the one you get without look.conf.
+#   glass      translucent and blurred: the macOS desktop shows through. Full screen turns it black.
+# Change a look's values here (wallpaper) or in look.sh (glass); switching itself never edits this file.
+background-opacity = 1
+background-blur = 8
+# The picture, shuffled from ~/Wallpapers by shuffle-bg.sh into wallpaper.conf (gitignored).
+# 0.20 lets the art show through; dark, low-contrast images read best.
+background-image-fit = cover
+background-image-opacity = 0.20
+config-file = ?wallpaper.conf
+# Last, so the glass look can override the lines above.
+config-file = ?look.conf
 
 # Animated aurora behind the text (only tints empty background; pauses when unfocused). Disabled for now.
 # custom-shader = shaders/aurora.glsl
@@ -52,6 +56,10 @@ keybind = shift+enter=text:\x1b[13;2u
 
 # Ctrl+` toggles a scratch terminal popup, like VS Code (sends tmux prefix C-a + t; see tmux/popup.sh)
 keybind = ctrl+backquote=text:\x01t
+
+# Cmd+Shift+L: switch between the wallpaper and the glass look (sends tmux prefix C-a + G, which runs
+# look.sh; it writes look.conf and makes Ghostty reload, so there is no reload_config here).
+keybind = cmd+shift+l=text:\x01G
 
 # Cmd+Shift+B: queue the next background image (sends tmux prefix C-a + B), then reload to show one.
 # Text must come before reload_config: text chained after a reload reads the freed old config (garbage bytes on quick presses).

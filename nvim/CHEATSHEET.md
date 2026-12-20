@@ -225,6 +225,7 @@ Every key starts with `Ctrl+a`. The room name (bottom left) turns yellow while t
 | Keys                          | What it does                                                 |
 | ----------------------------- | ------------------------------------------------------------ |
 | `Ctrl+a r`                    | Reload the tmux config                                       |
+| `Ctrl+a G` / `Ctrl+a B`       | Ghostty: switch look / queue the next wallpaper (`Cmd+Shift+L` / `Cmd+Shift+B` send these) |
 | `Ctrl+a Ctrl+s`               | Save all rooms now (it also happens every 15 minutes)        |
 | `Ctrl+a I` / `Ctrl+a U`       | Install / update tmux plugins                                |
 
@@ -689,6 +690,8 @@ If a git hook stops a `Ctrl+g` commit, press `s` to send the hook's output to Cl
 | Left Option                   | Works as Alt (`Alt+j`, `Alt+c`); the right Option types symbols |
 | `Cmd+Shift+,`                 | Reload `ghostty/config`                                         |
 | `` Ctrl+` ``                  | The scratch shell popup                                         |
+| `Cmd+Shift+L`                 | Switch look: wallpaper (works in full screen) or glass (desktop shows through) |
+| `Cmd+Shift+B`                 | The next picture from `~/Wallpapers` (wallpaper look)           |
 | `Cmd++` / `Cmd+-` / `Cmd+0`   | Text bigger / smaller / normal                                  |
 
 ## Maintenance

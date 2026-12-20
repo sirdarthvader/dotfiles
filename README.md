@@ -18,7 +18,7 @@ short lessons, one a day. Part 2 is the full reference.
 | `zsh/zshrc` | `~/.zshrc` | oh-my-zsh, starship, aliases, fzf/bat/eza/zoxide, `wt` / `wtls` / `wtrm` / `wtclean`, the per-repo environment (GitHub account, worktree `PORT`). Loads `~/.zshrc.local` last, if it exists |
 | `tmux/` | `~/.config/tmux`, `~/.tmux.conf` | Config (prefix `Ctrl+a`), project sessionizer, AI pane, agent states and board (`ai-notify.sh`, `ai-board.sh`), Claude history and resume after a restart (`ai-history.sh`, `ai-restore.sh`), scratch popup, close-project cleanup, daily AI notes (`notes.sh`), worktrees (`wt.sh`), sends to Claude (`ai-send.sh`), PR status, GitHub account per repo (`gh-for.sh`, `dir-env.sh`) |
 | `nvim/` | `~/.config/nvim` | LazyVim config + the cheatsheet |
-| `ghostty/` | `~/.config/ghostty` | Eldritch theme (`themes/Eldritch`), keys, auto-attach to tmux, shuffled wallpaper |
+| `ghostty/` | `~/.config/ghostty` | Eldritch theme (`themes/Eldritch`), keys, auto-attach to tmux, shuffled wallpaper, two looks (`Cmd+Shift+L`: wallpaper or glass) |
 | `starship/` | `~/.config/starship` | Prompt |
 | `lazygit/config.yml` | lazygit's config folder | Claude commands: `Ctrl+g` commit message, `Ctrl+y` send hook failures |
 | `bat/` | `~/.config/bat` | Tokyo Night theme (bat and delta) |
@@ -58,7 +58,9 @@ The repo is public, so it holds nothing personal, secret or work-internal.
   `mise use -g java@corretto-21` (projects build on it) and `mise install java@corretto-25` (jdtls runs on it).
   Work registries and mirrors (npm, Maven) go in this file and in `~/.npmrc`, not here.
 - **Wallpapers**: put `.png` / `.jpg` files in `~/Wallpapers` (`Cmd+Shift+B` in Ghostty picks the next one).
-  Without that folder, Ghostty just has no background image.
+  Without that folder, Ghostty just has no background image. `Cmd+Shift+L` switches between this wallpaper
+  look and a glass look (the macOS desktop shows through, blurred; black in full screen). The choice is kept
+  in `ghostty/look.conf`, which git ignores, so switching never changes `ghostty/config`.
 - **Other apps' hooks**: iTerm2, Orca and similar tools add their own hooks to `~/.claude/settings.json`
   when you install them. They are left alone by the merge.
 - **Work settings**: see the next section.

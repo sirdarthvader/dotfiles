@@ -2,7 +2,7 @@
 # make doctor: check this machine's setup is whole (links, tools, tmux, Claude hooks, git, GitHub accounts).
 .PHONY: check doctor
 check:
-	shellcheck setup.sh doctor.sh tmux/*.sh claude/hooks/*.sh claude/statusline.sh ghostty/shuffle-bg.sh
+	shellcheck setup.sh doctor.sh tmux/*.sh claude/hooks/*.sh claude/statusline.sh ghostty/*.sh
 	zsh -n zsh/zshrc
 	claude/hooks/test-block-dangerous-git.sh
 
