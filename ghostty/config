@@ -23,18 +23,21 @@ macos-option-as-alt = left
 
 # Window
 macos-titlebar-style = transparent
-# Opaque, no blur: the macOS glass blur hides background-image (below)
-background-opacity = 1
+# Glass look: the system wallpaper shows through, blurred. This blur hides background-image (below).
+# To go back to the Ghostty wallpaper: opacity 1, blur 8, and uncomment the three lines below.
+background-opacity = 0.75
+background-blur = macos-glass-regular
 window-save-state = always
 maximize = true
 confirm-close-surface = false
 quick-terminal-position = center
 
 # Background image, shuffled from ~/Wallpapers by shuffle-bg.sh into wallpaper.conf (gitignored)
-background-image-fit = cover
+# Disabled for now (glass look above).
+# background-image-fit = cover
 # 0.25 lets the art show through like in the Eldritch look; dark, low-contrast images read best
-background-image-opacity = 0.25
-config-file = ?wallpaper.conf
+# background-image-opacity = 0.25
+# config-file = ?wallpaper.conf
 
 # Animated aurora behind the text (only tints empty background; pauses when unfocused). Disabled for now.
 # custom-shader = shaders/aurora.glsl
