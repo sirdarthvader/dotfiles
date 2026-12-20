@@ -16,7 +16,7 @@ Every key and command is listed in **[`nvim/CHEATSHEET.md`](nvim/CHEATSHEET.md)*
 | Folder | Linked to | What |
 | --- | --- | --- |
 | `zsh/zshrc` | `~/.zshrc` | oh-my-zsh, starship, aliases, fzf/bat/eza/zoxide, `wt` / `wtrm` worktree functions. Loads `~/.zshrc.local` last, if it exists |
-| `tmux/` | `~/.config/tmux`, `~/.tmux.conf` | Config (prefix `Ctrl+a`), project sessionizer, AI pane, scratch popup, close-project cleanup, daily AI notes (`notes.sh`) |
+| `tmux/` | `~/.config/tmux`, `~/.tmux.conf` | Config (prefix `Ctrl+a`), project sessionizer, AI pane, agent states and board (`ai-notify.sh`, `ai-board.sh`), scratch popup, close-project cleanup, daily AI notes (`notes.sh`) |
 | `nvim/` | `~/.config/nvim` | LazyVim config + the cheatsheet |
 | `ghostty/` | `~/.config/ghostty` | Eldritch theme (`themes/Eldritch`), keys, auto-attach to tmux, shuffled wallpaper |
 | `starship/` | `~/.config/starship` | Prompt |
@@ -106,7 +106,8 @@ One task = one worktree = one branch = one tmux session = one Claude. They can't
      listed in the repo's `.worktreeinclude` (gitignore syntax, the same file `claude -w` reads);
    - opens tmux session `<repo>@<name>` (windows `code`, `run`, `shell`) with `pnpm install` in `run`.
 2. `Ctrl+a` `a` opens Claude in it. Switch tasks with `Ctrl+a` `f` (picker) or `Ctrl+a` `S` (last session).
-   A `●` (needs input) or `✓` (finished) shows on the status bar when another session's Claude wants you.
+   Each tab shows its Claude's state (`⟳` working, `●` needs you, `✓` done, `✗` error), and `Ctrl+a` `b` opens
+   the agent board: every Claude in every session, the ones that need you first.
 3. When the PR is up, from the main repo: **`wtrm <name>`**. It removes the worktree (git refuses if there
    are uncommitted changes, and then nothing else happens), closes its sessions and hidden Claude pane, and
    deletes the branch only if it's merged.

@@ -69,6 +69,7 @@ The four things you do all day, fastest keys first.
 | Pick from all open projects         | `<C-a> s`, then the number shown next to one |
 | Go back to the window I was just in | `<C-a> Space`                                |
 | See which project's Claude needs me | `● name` at the bottom right                 |
+| See every Claude and jump to one    | `<C-a> b` (agent board)                      |
 
 Hopping never closes anything: each project keeps its own nvim, dev server and Claude, as you left them.
 
@@ -440,9 +441,11 @@ The agent runs in a tmux pane on the right of the current window (one per window
 - Files Claude (or anything else) changes on disk reload in nvim right away, without switching to it first. An open file with unsaved edits asks before reloading.
 - Inside the Claude prompt: `@` fuzzy-attaches any file or folder, `Ctrl+V` pastes a screenshot from the clipboard (`Cmd+Ctrl+Shift+4` to grab one), dragging an image file onto the pane attaches it, `!` runs a shell command into context.
 - Next-edit suggestions: make a change (e.g. rename a variable), leave insert mode, pause. A diff appears where the follow-up edit belongs; `Tab` jumps there, `Tab` again applies. Uses the same Copilot login as ghost text, nothing to install.
-- Status bar: `●` = AI needs input, `✓` = AI finished, on that window's tab. Other projects show as `● name` bottom-right. A macOS notification fires when Ghostty isn't in front. (Copilot CLI only beeps + macOS notification, no `●`/`✓`.)
+- Status bar: every tab shows its Claude's state: `⟳` working, `●` needs you, `✓` done, `✗` stopped on an error. `✓` and `✗` go away once you look at the window. Other projects that want you show as `● name` bottom-right.
+- `<C-a> b` opens the **agent board**: every Claude in every session, needs-you first, with its screen in the preview. `Enter` jumps to it (and brings a hidden AI pane back).
+- When a Claude finishes or needs you and you aren't looking at it, a sound plays (different for done, needs you, error); a macOS notification fires when Ghostty isn't in front. Silence the sounds: `tmux set -g @ai_sounds off`. The Mac stays awake while any Claude is working. (Copilot CLI has none of this: it only beeps.)
 - Hidden AI panes live in a session called `_ai` (scratch popups in `_popup_*`); ignore them in `<C-a> s`.
-- Status line under Claude's prompt: model │ folder branch (`*` = uncommitted) │ `ctx N%` — green, yellow from 50%, red from 80% (time to `/compact` or `/clear`) │ `$1.84`, what this conversation has cost so far A conversation left idle for about an hour costs more to pick up again: for a new task, `/clear`.
+- Status line under Claude's prompt: model │ folder branch (`*` = uncommitted) │ `ctx N%` — green, yellow from 50%, red from 80% (time to `/compact` or `/clear`) │ `$1.84`, what this conversation has cost so far │ on a Pro/Max plan, `5h 42% →14:30` and `wk 12%`: usage of the 5-hour and weekly limits and when they reset, yellow from 80%. A conversation left idle for about an hour costs more to pick up again: for a new task, `/clear`.
 - Claude runs tests, lint, type checks, builds and read-only git/gh commands without asking (allowlist in `claude/settings.json`). It is **blocked** from force-push, `reset --hard`, `clean -f`, `branch -D`, `checkout .`/`restore .` and `stash drop|clear`; normal `git push` still asks.
 - Jira / GitHub: run `/mcp` once in Claude and log in to both, then e.g. "implement PROJ-123, then open a PR".
 - Parallel agents: `wt <name>` per task (shell section), one Claude in each session; `<C-a> f` or `<C-a> s` to hop between them, `wtrm <name>` when the PR is up. Two dev servers on one port clash: run one at a time or set `PORT=3001`.
@@ -544,6 +547,7 @@ Ghostty opens straight into tmux. One **session per project**, each with windows
 | `<C-a> t` / `` Ctrl+` ``  | Scratch shell popup for this project (stays alive; same key hides it)                                                |
 | `<C-a> a` / `<C-a> A`     | Toggle AI pane / pick AI tool (see section 14)                                                                       |
 | `<C-a> W`                 | AI pane ↔ its own window                                                                                             |
+| `<C-a> b`                 | Agent board: every Claude and its state; `Enter` jumps to it                                                         |
 | `<C-a> v`                 | New entry for today's AI note (type or dictate), `Ctrl+s` sends it to this window's Claude (see section 14)          |
 | `<C-a> \|` / `<C-a> -`    | Split pane right / below                                                                                             |
 | `<C-h> <C-j> <C-k> <C-l>` | Move between panes and nvim splits (no prefix)                                                                       |
