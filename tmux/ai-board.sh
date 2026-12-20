@@ -2,8 +2,9 @@
 # Agent board (prefix b): every Claude pane in every tmux session, the ones that need you first.
 # The preview shows the pane's screen (its last reply); Enter jumps to it.
 # States come from ai-notify.sh (Claude hooks), so a Claude shows up after its first event.
-# usage: ai-board.sh          the picker (run inside a tmux popup)
-#        ai-board.sh list     just the rows
+# usage: ai-board.sh              the picker (run inside a tmux popup)
+#        ai-board.sh list         just the rows
+#        ai-board.sh jump <pane>  go to that pane
 set -euo pipefail
 
 rows() {
@@ -33,13 +34,17 @@ rows() {
 
 if [[ ${1:-} == list ]]; then rows; exit 0; fi
 
-# shellcheck disable=SC2016
-pick=$(rows | fzf --ansi --delimiter=$'\t' --with-nth=2.. --no-multi --reverse --height=100% \
-  --prompt='agent> ' --header='Enter: jump to it · Esc: close' \
-  --preview 'tmux capture-pane -ep -t {1} | grep -v "^[[:space:]]*$" | tail -n "$FZF_PREVIEW_LINES"' \
-  --preview-window=down:65%:wrap) || exit 0
-[[ -n $pick ]] || exit 0
-pane=${pick%%$'\t'*}
+if [[ ${1:-} == jump ]]; then
+  pane=$2
+else
+  # shellcheck disable=SC2016
+  pick=$(rows | fzf --ansi --delimiter=$'\t' --with-nth=2.. --no-multi --reverse --height=100% \
+    --prompt='agent> ' --header='Enter: jump to it · Esc: close' \
+    --preview 'tmux capture-pane -ep -t {1} | grep -v "^[[:space:]]*$" | tail -n "$FZF_PREVIEW_LINES"' \
+    --preview-window=down:65%:wrap) || exit 0
+  [[ -n $pick ]] || exit 0
+  pane=${pick%%$'\t'*}
+fi
 
 owner=$(tmux show -pqv -t "$pane" @ai_window)
 if [[ -n $owner && -n $(tmux display -p -t "$owner" '#{window_id}' 2>/dev/null) ]]; then

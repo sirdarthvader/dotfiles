@@ -2,7 +2,11 @@
 # Pick a project and switch to (or create) its tmux session with code/run/shell windows.
 # Usage: sessionizer.sh [dir] [run-cmd]   (no dir = fuzzy-pick from git repos and worktrees under
 # ~/Documents + zoxide history; run-cmd is typed into the "run" window of a new session)
+#        sessionizer.sh --name <dir>      only print the session name that dir gets
 set -euo pipefail
+
+only_name=0
+if [[ ${1:-} == --name ]]; then only_name=1; shift; fi
 
 if [[ $# -ge 1 ]]; then
   dir=$(cd "$1" && pwd)
@@ -31,6 +35,7 @@ else
 fi
 # tmux session names can't contain '.' or ':'
 name=$(tr '.:' '__' <<<"$name")
+if ((only_name)); then echo "$name"; exit 0; fi
 
 if ! tmux has-session -t "=$name" 2>/dev/null; then
   tmux new-session -d -s "$name" -c "$dir" -n code

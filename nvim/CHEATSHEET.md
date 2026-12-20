@@ -70,6 +70,7 @@ The four things you do all day, fastest keys first.
 | Go back to the window I was just in | `<C-a> Space`                                |
 | See which project's Claude needs me | `● name` at the bottom right                 |
 | See every Claude and jump to one    | `<C-a> b` (agent board)                      |
+| Find and resume an old conversation | `<C-a> R` (Claude history)                   |
 
 Hopping never closes anything: each project keeps its own nvim, dev server and Claude, as you left them.
 
@@ -443,6 +444,8 @@ The agent runs in a tmux pane on the right of the current window (one per window
 - Next-edit suggestions: make a change (e.g. rename a variable), leave insert mode, pause. A diff appears where the follow-up edit belongs; `Tab` jumps there, `Tab` again applies. Uses the same Copilot login as ghost text, nothing to install.
 - Status bar: every tab shows its Claude's state: `⟳` working, `●` needs you, `✓` done, `✗` stopped on an error. `✓` and `✗` go away once you look at the window. Other projects that want you show as `● name` bottom-right.
 - `<C-a> b` opens the **agent board**: every Claude in every session, needs-you first, with its screen in the preview. `Enter` jumps to it (and brings a hidden AI pane back).
+- `<C-a> R` opens **Claude history**: every conversation on this Mac, newest first. Type to search inside all of them; the preview shows the first prompt and the last turns. `Enter` resumes it in the folder it ran in (switching to that project's session, or jumping to it if it is still running); `Ctrl+y` copies its session id.
+- **After a restart** (reboot, or the tmux server dying) every Claude comes back on its own conversation, hidden or docked as it was. The list of Claudes is saved with the tmux layout, so it is at most 15 minutes old; `<C-a> <C-s>` saves right now.
 - When a Claude finishes or needs you and you aren't looking at it, a sound plays (different for done, needs you, error); a macOS notification fires when Ghostty isn't in front. Silence the sounds: `tmux set -g @ai_sounds off`. The Mac stays awake while any Claude is working. (Copilot CLI has none of this: it only beeps.)
 - Hidden AI panes live in a session called `_ai` (scratch popups in `_popup_*`); ignore them in `<C-a> s`.
 - Status line under Claude's prompt: model │ folder branch (`*` = uncommitted) │ `ctx N%` — green, yellow from 50%, red from 80% (time to `/compact` or `/clear`) │ `$1.84`, what this conversation has cost so far │ on a Pro/Max plan, `5h 42% →14:30` and `wk 12%`: usage of the 5-hour and weekly limits and when they reset, yellow from 80%. A conversation left idle for about an hour costs more to pick up again: for a new task, `/clear`.
@@ -548,6 +551,7 @@ Ghostty opens straight into tmux. One **session per project**, each with windows
 | `<C-a> a` / `<C-a> A`     | Toggle AI pane / pick AI tool (see section 14)                                                                       |
 | `<C-a> W`                 | AI pane ↔ its own window                                                                                             |
 | `<C-a> b`                 | Agent board: every Claude and its state; `Enter` jumps to it                                                         |
+| `<C-a> R`                 | Claude history: every past conversation, type to search inside them; `Enter` resumes it where it ran                 |
 | `<C-a> v`                 | New entry for today's AI note (type or dictate), `Ctrl+s` sends it to this window's Claude (see section 14)          |
 | `<C-a> \|` / `<C-a> -`    | Split pane right / below                                                                                             |
 | `<C-h> <C-j> <C-k> <C-l>` | Move between panes and nvim splits (no prefix)                                                                       |

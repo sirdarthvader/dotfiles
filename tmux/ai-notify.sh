@@ -10,7 +10,8 @@
 #   failed    ✗     StopFailure
 #   idle            SessionStart; also a "working" pane that sat at its prompt for 60s (interrupted)
 #
-# The pane keeps @ai_state / @ai_since / @ai_msg (read by ai-board.sh, prefix b). The window that
+# The pane keeps @ai_state / @ai_since / @ai_msg (read by ai-board.sh, prefix b) and @ai_session,
+# the conversation's id (ai-restore.sh resumes it after a restart; ai-history.sh finds live ones). The window that
 # owns the pane gets @ai_alert (the icon) and @ai_color for the status bar; tmux.conf clears ✓ and ✗
 # once you look at the window. Sounds: `tmux set -g @ai_sounds off` silences them.
 # usage: ai-notify.sh              (hook: JSON on stdin)
@@ -23,7 +24,7 @@ fi
 
 # Fields are split on the unit separator (0x1f): unlike a tab, it keeps empty fields in place.
 us=$'\x1f'
-IFS=$us read -r event type msg < <(jq -r '[.hook_event_name // "", .notification_type // "", (.message // "" | gsub("\n"; " "))] | join("\u001f")')
+IFS=$us read -r event type sid msg < <(jq -r '[.hook_event_name // "", .notification_type // "", .session_id // "", (.message // "" | gsub("\n"; " "))] | join("\u001f")')
 pane=${TMUX_PANE:-}
 [[ -n $pane ]] || exit 0 # not in tmux: nothing to show (iTerm2 / Orca have their own hooks)
 
@@ -50,6 +51,7 @@ case $event in
   SessionStart) state=idle icon="" color="" ;;
   SessionEnd)
     tmux set -pu -t "$pane" @ai_state \; set -pu -t "$pane" @ai_since \; set -pu -t "$pane" @ai_msg \; \
+      set -pu -t "$pane" @ai_session \; \
       set -wu -t "$win" @ai_alert \; set -wu -t "$win" @ai_color 2>/dev/null
     exit 0
     ;;
@@ -63,7 +65,7 @@ esac
 if [[ $visible == 1 && ($state == "done" || $state == failed) ]]; then icon=""; fi
 
 tmux set -p -t "$pane" @ai_state "$state" \; set -p -t "$pane" @ai_since "$(date +%s)" \; \
-  set -p -t "$pane" @ai_msg "$msg" 2>/dev/null
+  set -p -t "$pane" @ai_msg "$msg" \; set -p -t "$pane" @ai_session "$sid" 2>/dev/null
 if [[ -n $icon ]]; then
   tmux set -w -t "$win" @ai_alert "$icon" \; set -w -t "$win" @ai_color "$color" 2>/dev/null
 else

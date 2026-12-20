@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One AI pane (claude/copilot) per tmux window, docked on the right or popped out
 # into its own window. It's always the same process, so the conversation survives.
-# usage: ai.sh toggle|show|focus|pop|pick|ask [pane-id]
+# usage: ai.sh toggle|show|focus|pop|pick|ask|resume [pane-id]
 #   toggle  open (claude) / hide / bring back (jumps to it when popped out)
 #   show    bring back a hidden pane without moving focus (used by nvim sends)
 #   focus   show + select it
@@ -9,6 +9,8 @@
 #   pick    fzf: choose tool, continue or resume
 #   ask     no AI pane yet: open claude with $AI_PROMPT as its first message, focus stays put
 #           (exits 1 when a pane exists; the caller pastes into it instead). Used by notes.lua.
+#   resume  open claude on the past conversation $AI_SESSION: as this window's AI pane, or in a new
+#           window when the window already has one. Used by ai-history.sh (prefix R).
 set -euo pipefail
 
 action=${1:-toggle}
@@ -105,5 +107,14 @@ case $action in
     open 'p=$AI_PROMPT; unset AI_PROMPT; exec claude --ide -- "$p"'
     tmux select-pane -t "$target"
     ;;
-  *) echo "usage: ai.sh toggle|show|focus|pop|pick|ask [pane-id]" >&2; exit 1 ;;
+  resume)
+    cmd="claude --ide --resume ${AI_SESSION:?}"
+    if [[ -z $ai ]]; then
+      open "$cmd"
+    else
+      tmux new-window -t "$(tmux display -p -t "$win" '#{session_id}'):" -n resumed \
+        -c "$(tmux display -p -t "$target" '#{pane_current_path}')" "$cmd"
+    fi
+    ;;
+  *) echo "usage: ai.sh toggle|show|focus|pop|pick|ask|resume [pane-id]" >&2; exit 1 ;;
 esac

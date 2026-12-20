@@ -16,7 +16,7 @@ Every key and command is listed in **[`nvim/CHEATSHEET.md`](nvim/CHEATSHEET.md)*
 | Folder | Linked to | What |
 | --- | --- | --- |
 | `zsh/zshrc` | `~/.zshrc` | oh-my-zsh, starship, aliases, fzf/bat/eza/zoxide, `wt` / `wtrm` worktree functions. Loads `~/.zshrc.local` last, if it exists |
-| `tmux/` | `~/.config/tmux`, `~/.tmux.conf` | Config (prefix `Ctrl+a`), project sessionizer, AI pane, agent states and board (`ai-notify.sh`, `ai-board.sh`), scratch popup, close-project cleanup, daily AI notes (`notes.sh`) |
+| `tmux/` | `~/.config/tmux`, `~/.tmux.conf` | Config (prefix `Ctrl+a`), project sessionizer, AI pane, agent states and board (`ai-notify.sh`, `ai-board.sh`), Claude history and resume after a restart (`ai-history.sh`, `ai-restore.sh`), scratch popup, close-project cleanup, daily AI notes (`notes.sh`) |
 | `nvim/` | `~/.config/nvim` | LazyVim config + the cheatsheet |
 | `ghostty/` | `~/.config/ghostty` | Eldritch theme (`themes/Eldritch`), keys, auto-attach to tmux, shuffled wallpaper |
 | `starship/` | `~/.config/starship` | Prompt |
@@ -87,7 +87,7 @@ grep worktrees ~/.config/git/ignore                                   # **/.clau
 Then `t` (or `Ctrl+a` `f`) opens the project picker, and `Ctrl+a` `a` opens Claude beside nvim.
 
 About 15 minutes after tmux starts, `ls ~/.local/share/tmux/resurrect` lists a save file: sessions are
-saved every 15 minutes and come back after a restart. An empty folder means the tmux plugins didn't load
+saved every 15 minutes and come back after a restart, each Claude on its own conversation. An empty folder means the tmux plugins didn't load
 (press `Ctrl+a` `I` again).
 
 ## Before a commit
