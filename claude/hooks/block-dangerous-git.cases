@@ -1,0 +1,43 @@
+# Cases for block-dangerous-git.sh, run by `make check`.
+# One per line: "block" or "allow", a space, then the command. \n in a command becomes a newline.
+block git push --force
+block git push -f
+block git push -uf origin main
+block git push --force-with-lease origin main
+block git push origin +main
+block git push origin :old-branch
+block git push origin --delete old-branch
+block git -C /some/repo push --force
+block git --no-pager push --force
+block git -c user.name=x push -f
+block git reset --hard HEAD~1
+block git -C /some/repo reset --hard
+block git clean -fd
+block git branch -D feature
+block git checkout .
+block git checkout -- src/a.ts
+block git checkout main -- src/a.ts
+block git checkout -f main
+block git restore .
+block git restore src/a.ts
+block git restore --staged --worktree src/a.ts
+block git stash drop
+block git stash clear
+block cd repo && git push --force
+allow git push
+allow git push origin main
+allow git push -u origin feature
+allow git status
+allow git checkout main
+allow git checkout -b feature.1
+allow git restore --staged src/a.ts
+allow git branch -d merged-branch
+allow git stash pop
+allow git log --oneline -5
+allow git diff --stat
+allow rm -rf node_modules
+allow git commit -m "undo git reset --hard"
+allow git commit -m 'never git push --force'
+allow echo "docs: do not run git push --force"
+allow grep -rn "git clean -fd" .
+allow git commit -m "$(cat <<'EOF'\nfix: don't run git reset --hard here\n\nand not git push --force either\nEOF\n)"

@@ -10,11 +10,11 @@ branch=$(git -C "$dir" branch --show-current 2>/dev/null)
 # --no-optional-locks: don't take .git/index.lock (it would block your own git commands)
 dirty=$([[ -n $(git --no-optional-locks -C "$dir" status --porcelain 2>/dev/null | head -1) ]] && echo "*")
 
-# Tokyo Night: blue, purple, green/yellow/red, dim
-blue=$'\e[38;2;122;162;247m' purple=$'\e[38;2;187;154;247m' dim=$'\e[38;2;86;95;137m' reset=$'\e[0m'
-if ((pct >= 80)); then ctx=$'\e[38;2;247;118;142m'
-elif ((pct >= 50)); then ctx=$'\e[38;2;224;175;104m'
-else ctx=$'\e[38;2;158;206;106m'; fi
+# Eldritch (ghostty/themes/Eldritch): cyan, purple, green/yellow/red, dim
+blue=$'\e[38;2;4;209;249m' purple=$'\e[38;2;152;122;251m' dim=$'\e[38;2;112;129;208m' reset=$'\e[0m'
+if ((pct >= 80)); then ctx=$'\e[38;2;241;108;117m'
+elif ((pct >= 50)); then ctx=$'\e[38;2;241;252;121m'
+else ctx=$'\e[38;2;55;244;153m'; fi
 
 line="${blue}${model}${reset} ${dim}│${reset} ${dir##*/}"
 [[ -n $branch ]] && line+=" ${purple} ${branch}${dirty}${reset}"

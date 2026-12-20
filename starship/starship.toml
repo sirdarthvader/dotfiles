@@ -22,7 +22,8 @@ right_format = """
 $cmd_duration\
 """
 
-palette = "tokyonight_night"
+# Matches ghostty/themes/Eldritch. Back to the old look: palette = "tokyonight_night"
+palette = "eldritch"
 
 # [fill]
 # symbol = "'"
@@ -269,6 +270,41 @@ sky = "#8ec07c"
 sapphire = "#83a598"
 blue = "#458588"
 lavender = "#d3869b"  # git branch fg
+
+[palettes.eldritch]
+# --- background ---
+crust = "#0a0a0a"
+mantle = "#0a0a0a"
+base = "#141414"   # git branch bg
+
+surface0 = "#21222c"
+surface1 = "#323449"
+surface2 = "#3b4261"
+
+overlay0 = "#7081d0"
+overlay1 = "#7081d0"
+overlay2 = "#a0a8cd"
+
+# --- text ---
+text = "#ebfafa"
+subtext0 = "#ebfafa"
+subtext1 = "#ebfafa"
+
+# --- accents eldritch ---
+rosewater = "#ebfafa"
+flamingo = "#f7c67f"
+pink = "#f265b5"
+mauve = "#987afb"
+red = "#f16c75"
+maroon = "#f16c75"
+peach = "#f7c67f"
+yellow = "#f1fc79"
+green = "#37f499"
+teal = "#04d1f9"
+sky = "#04d1f9"
+sapphire = "#04d1f9"  # dir fg
+blue = "#04d1f9"
+lavender = "#f94dff"  # git branch fg
 
 [palettes.tokyonight_night]
 # --- background ---

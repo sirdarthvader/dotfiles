@@ -11,10 +11,10 @@ else
     {
       zoxide query --list 2>/dev/null || true
       fd --hidden --type d --max-depth 5 --prune '^\.git$' ~/Documents \
-        --exclude node_modules --exec echo {//}
+        --exclude node_modules --exec echo '{//}'
       # worktrees made by `wt` / `claude -w`: <repo>/.claude/worktrees/<name>
       fd --hidden --type d --max-depth 7 --exclude node_modules --exclude dist --exclude .git \
-        --full-path '/\.claude/worktrees/[^/]+$' ~/Documents --exec echo {}
+        --full-path '/\.claude/worktrees/[^/]+$' ~/Documents --exec echo '{}'
     } | awk '!seen[$0]++' |
       fzf --prompt='project> ' --height=100% --no-multi \
         --preview 'eza --icons --group-directories-first -1 {}' --preview-window=right:40%

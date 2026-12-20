@@ -17,6 +17,7 @@ other=$(tmux list-sessions -F '#{session_last_attached} #{session_name}' | sort 
 
 # Detached (nohup) so it survives the tmux server exiting when this was the last session;
 # it waits for the session to be gone so cleanup.sh doesn't see its panes as "in use".
+# shellcheck disable=SC2016
 nohup bash -c 'while tmux has-session -t "=$1" 2>/dev/null; do sleep 0.2; done; exec "$2" "$3"' \
   _ "$session" ~/.config/tmux/cleanup.sh "$dir" >/dev/null 2>&1 &
 

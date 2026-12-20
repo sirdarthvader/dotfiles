@@ -442,7 +442,7 @@ The agent runs in a tmux pane on the right of the current window (one per window
 - Next-edit suggestions: make a change (e.g. rename a variable), leave insert mode, pause. A diff appears where the follow-up edit belongs; `Tab` jumps there, `Tab` again applies. Uses the same Copilot login as ghost text, nothing to install.
 - Status bar: `●` = AI needs input, `✓` = AI finished, on that window's tab. Other projects show as `● name` bottom-right. A macOS notification fires when Ghostty isn't in front. (Copilot CLI only beeps + macOS notification, no `●`/`✓`.)
 - Hidden AI panes live in a session called `_ai` (scratch popups in `_popup_*`); ignore them in `<C-a> s`.
-- Status line under Claude's prompt: model │ folder branch (`*` = uncommitted) │ `ctx N%` — green, yellow from 50%, red from 80% (time to `/compact` or `/clear`) │ `$1.84`, what this conversation has cost so far. A conversation left idle for about an hour costs more to pick up again: for a new task, `/clear`.
+- Status line under Claude's prompt: model │ folder branch (`*` = uncommitted) │ `ctx N%` — green, yellow from 50%, red from 80% (time to `/compact` or `/clear`) │ `$1.84`, what this conversation has cost so far A conversation left idle for about an hour costs more to pick up again: for a new task, `/clear`.
 - Claude runs tests, lint, type checks, builds and read-only git/gh commands without asking (allowlist in `claude/settings.json`). It is **blocked** from force-push, `reset --hard`, `clean -f`, `branch -D`, `checkout .`/`restore .` and `stash drop|clear`; normal `git push` still asks.
 - Jira / GitHub: run `/mcp` once in Claude and log in to both, then e.g. "implement PROJ-123, then open a PR".
 - Parallel agents: `wt <name>` per task (shell section), one Claude in each session; `<C-a> f` or `<C-a> s` to hop between them, `wtrm <name>` when the PR is up. Two dev servers on one port clash: run one at a time or set `PORT=3001`.
@@ -458,7 +458,7 @@ Every prompt you send to Claude, typed or dictated with `/voice`, is copied into
 | `Esc` `q` (in the popup) | Close and keep the entry in today's note, marked `not sent`                            |
 | `<Space>oo`             | Open today's note for this repo                                                         |
 | `<Space>oa` / `<Space>o/` | Today's notes in every repo / search all notes                                        |
-| `<Space>os`             | Send the entry under the cursor to Claude (it moves to the bottom, as sent)             |
+| `<Space>os`             | Send the entry under the cursor to Claude, opening Claude if it is closed (the entry moves to the bottom, as sent) |
 | `<Space>od`             | Dictate with vox at the cursor, in any file                                             |
 
 **How to remember them:** `<C-a> v` is **v**oice. `<Space>o` is your n**o**tebook, and the next letter says what to do with it:
@@ -467,7 +467,7 @@ Every prompt you send to Claude, typed or dictated with `/voice`, is copied into
 
 **Practice (5 minutes, once a day for a week):**
 
-1. `<C-a> a` to open Claude, then `<C-a> v`, `Ctrl+d`, say "list the files in this repo", `Enter`, `Ctrl+s`.
+1. `<C-a> v`, `Ctrl+d`, say "list the files in this repo", `Enter`, `Ctrl+s`.
 2. `<C-a> v` again, type a prompt, then `Esc` `q`: it is kept as `not sent`.
 3. In nvim: `<Space>oo`, put the cursor on that entry, `<Space>os`: it goes to Claude.
 4. `<Space>o/`, type a word from step 1: the entry is there.
@@ -606,7 +606,7 @@ Ghostty opens straight into tmux. One **session per project**, each with windows
 | `fcd [query]`  | `cd` into a subdirectory                                  |
 | `rgs <text>`   | Search file contents, open the match in nvim at that line |
 | `fh`           | Pick a history command and copy it                        |
-| `fkill`        | Pick a process and kill it                                |
+| `fkill`        | Pick a process and stop it (`fkill 9` forces)             |
 | `<C-/>` in fzf | Toggle preview                                            |
 
 **Git**
@@ -621,12 +621,12 @@ Ghostty opens straight into tmux. One **session per project**, each with windows
 | `gcane`               | Amend last commit without editing message                    |
 | `gp` / `gpb` / `gpfb` | Push / push current branch / force-with-lease current branch |
 | `gpo <branch>`        | Pull from origin                                             |
-| `gcnb <name>`         | Update main, then create a new branch                        |
-| `gum` / `gur`         | Update main, then merge / rebase it into current branch      |
+| `gcnb <name>`         | Update the default branch, then create a new branch          |
+| `gum` / `gur`         | Update the default branch, then merge / rebase it into yours |
 | `gss` / `gsp` / `gsl` | Stash save / pop / list                                      |
 | `gbc`                 | Delete merged local branches                                 |
 
-**Project (pnpm / CDF):** `i` install, `pb` build, `pbs` build without nx cache, `bnp` build + pack, `pj` jest, `pc` changeset, `cdfup` / `cdfrst` CDF upgrade / reset deps, `killport <port>`.
+**Project (pnpm):** `i` install, `pb` build, `pbs` build without nx cache, `bnp` build + pack, `pj` jest, `pc` changeset, `killport <port>`. Work-only aliases live in `~/.zshrc.local` (not in the repo); `oz` opens `~/.zshrc` in nvim.
 
 ## 21. Ghostty
 
@@ -638,7 +638,7 @@ Ghostty opens straight into tmux. One **session per project**, each with windows
 | `` Ctrl+` ``                      | Scratch shell popup (sends `<C-a> t` to tmux)                                |
 | `<Cmd-+>` / `<Cmd-->` / `<Cmd-0>` | Font bigger / smaller / reset                                                |
 
-Theme is **Eldritch** (near-black, neon accents) in Ghostty, tmux and nvim; bat and delta (git diffs) stay TokyoNight Night.
+Theme is **Eldritch** (near-black, neon accents) in Ghostty, tmux, nvim, the shell prompt and Claude's status line; bat and delta (git diffs) stay TokyoNight Night.
 Markdown headings get their own colour per level. To compare with the old look in nvim: `:colorscheme tokyonight-night`.
 Wallpaper strength is `background-image-opacity` in `ghostty/config` (0.25); dark, low-contrast images read best.
 
@@ -650,6 +650,7 @@ Wallpaper strength is `background-image-opacity` in `ghostty/config` (0.25); dar
 | `<C-a> U`                | Update tmux plugins                                      |
 | `<C-a> r`                | Reload tmux config                                       |
 | `sz`                     | Reload `~/.zshrc`                                        |
+| `make check`             | In the dotfiles repo: lint the scripts, test the git guard |
 | `bat cache --build`      | Rebuild bat themes after adding one to `bat/themes`      |
 | `:Lazy`                  | Plugin manager (`U` update, `S` sync, `X` clean)         |
 | `:Lazy restore`          | Reinstall exact versions from `lazy-lock.json`           |

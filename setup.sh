@@ -7,54 +7,32 @@
 set -e
 echo "🚀 Setting up your dev environment..."
 
-# ── Detect OS ─────────────────────────────────────────────
-OS="$(uname -s)"
+# ── macOS only ────────────────────────────────────────────
+if [ "$(uname -s)" != "Darwin" ]; then
+  echo "This setup is for macOS."
+  exit 1
+fi
 
 # ── Install tools ─────────────────────────────────────────
-if [ "$OS" = "Darwin" ]; then
-  # macOS — install Homebrew if missing
-  if ! command -v brew &> /dev/null; then
-    echo "📦 Installing Homebrew..."
-    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-  fi
-  # A fresh install isn't on PATH yet (Apple Silicon: /opt/homebrew, Intel: /usr/local); put it there
-  # for this script and for every login shell (Ghostty starts tmux from a login shell).
-  for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do
-    if [ -x "$b" ]; then
-      eval "$("$b" shellenv)"
-      grep -qF "$b shellenv" ~/.zprofile 2>/dev/null || echo "eval \"\$($b shellenv)\"" >> ~/.zprofile
-      break
-    fi
-  done
-
-  echo "📦 Installing CLI tools..."
-  brew install neovim tmux fzf fd ripgrep zoxide yazi lazygit node tree-sitter-cli eza bat starship mise imagemagick jq git-delta
-  brew install --cask font-fira-code
-  [ -d /Applications/Ghostty.app ] || brew install --cask ghostty
-
-elif [ "$OS" = "Linux" ]; then
-  echo "📦 Installing CLI tools..."
-  # Adjust for your distro — this is for Ubuntu/Debian
-  sudo apt update
-  sudo apt install -y tmux fzf fd-find ripgrep zoxide nodejs npm build-essential unzip
-
-  # Neovim from the official release: apt's version is too old for LazyVim (needs >= 0.11.2)
-  curl -Lo nvim.tar.gz https://github.com/neovim/neovim/releases/latest/download/nvim-linux-x86_64.tar.gz
-  sudo rm -rf /opt/nvim-linux-x86_64
-  sudo tar -C /opt -xzf nvim.tar.gz
-  sudo ln -sf /opt/nvim-linux-x86_64/bin/nvim /usr/local/bin/nvim
-  rm nvim.tar.gz
-
-  # lazygit (not in default repos)
-  LAZYGIT_VERSION=$(curl -s "https://api.github.com/repos/jesseduffield/lazygit/releases/latest" | grep -Po '"tag_name": "v\K[^"]*')
-  curl -Lo lazygit.tar.gz "https://github.com/jesseduffield/lazygit/releases/latest/download/lazygit_${LAZYGIT_VERSION}_Linux_x86_64.tar.gz"
-  tar xf lazygit.tar.gz lazygit
-  sudo install lazygit /usr/local/bin
-  rm lazygit lazygit.tar.gz
-
-  echo "⚠️  yazi may need manual install on Linux — check https://yazi-rs.github.io/docs/installation"
-  echo "⚠️  Install the 'Fira Code' font (https://github.com/tonsky/FiraCode); outside Ghostty, also a Nerd Font for icons"
+# Install Homebrew if missing
+if ! command -v brew &> /dev/null; then
+  echo "📦 Installing Homebrew..."
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 fi
+# A fresh install isn't on PATH yet (Apple Silicon: /opt/homebrew, Intel: /usr/local); put it there
+# for this script and for every login shell (Ghostty starts tmux from a login shell).
+for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+  if [ -x "$b" ]; then
+    eval "$("$b" shellenv)"
+    grep -qF "$b shellenv" ~/.zprofile 2>/dev/null || echo "eval \"\$($b shellenv)\"" >> ~/.zprofile
+    break
+  fi
+done
+
+echo "📦 Installing CLI tools..."
+brew install neovim tmux fzf fd ripgrep zoxide yazi lazygit node tree-sitter-cli eza bat starship mise imagemagick jq git-delta shellcheck
+brew install --cask font-fira-code
+[ -d /Applications/Ghostty.app ] || brew install --cask ghostty
 
 # ── oh-my-zsh + the two plugins zsh/zshrc loads ───────────
 # KEEP_ZSHRC: the installer must not replace ~/.zshrc (it gets linked to zsh/zshrc below).
@@ -181,4 +159,5 @@ echo "  3. Run :Copilot auth inside Neovim to sign in to GitHub Copilot"
 echo "  4. Run 'claude auth login' in terminal to sign in to Claude Code, then /mcp inside Claude to connect Jira + GitHub"
 echo "  5. Open Ghostty (auto-attaches tmux), then prefix + I to install tmux plugins; use 't' or prefix + f to open a project"
 echo "  6. Set your git name/email and mise runtimes by hand: README.md, 'Not in this repo'"
+echo "  7. Work machine only: put work aliases and certificates in ~/.zshrc.local (README.md, 'Work settings')"
 echo ""

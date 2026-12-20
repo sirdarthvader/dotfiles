@@ -15,13 +15,13 @@ Every key and command is listed in **[`nvim/CHEATSHEET.md`](nvim/CHEATSHEET.md)*
 
 | Folder | Linked to | What |
 | --- | --- | --- |
-| `zsh/zshrc` | `~/.zshrc` | oh-my-zsh, starship, aliases, fzf/bat/eza/zoxide, `wt` / `wtrm` worktree functions |
+| `zsh/zshrc` | `~/.zshrc` | oh-my-zsh, starship, aliases, fzf/bat/eza/zoxide, `wt` / `wtrm` worktree functions. Loads `~/.zshrc.local` last, if it exists |
 | `tmux/` | `~/.config/tmux`, `~/.tmux.conf` | Config (prefix `Ctrl+a`), project sessionizer, AI pane, scratch popup, close-project cleanup, daily AI notes (`notes.sh`) |
 | `nvim/` | `~/.config/nvim` | LazyVim config + the cheatsheet |
 | `ghostty/` | `~/.config/ghostty` | Eldritch theme (`themes/Eldritch`), keys, auto-attach to tmux, shuffled wallpaper |
 | `starship/` | `~/.config/starship` | Prompt |
 | `bat/` | `~/.config/bat` | Tokyo Night theme (bat and delta) |
-| `claude/hooks/`, `claude/statusline.sh` | `~/.claude/hooks`, `~/.claude/statusline.sh` | Git guardrail hook, prompt log hook (daily AI notes), status line |
+| `claude/hooks/`, `claude/statusline.sh` | `~/.claude/hooks`, `~/.claude/statusline.sh` | Git guardrail hook (and its test cases), prompt log hook (daily AI notes), status line |
 | `claude/settings.json` | merged into `~/.claude/settings.json` | Status line, hooks, permission allowlist (the rest of your settings stay) |
 
 `setup.sh` also installs the tools with Homebrew, oh-my-zsh and its two plugins, TPM and Claude Code. It sets
@@ -56,10 +56,22 @@ The repo is public, so it holds nothing personal, secret or work-internal.
   Without that folder, Ghostty just has no background image.
 - **Other apps' hooks**: iTerm2, Orca and similar tools add their own hooks to `~/.claude/settings.json`
   when you install them. They are left alone by the merge.
-- **Rancher Desktop** writes its own block into `zsh/zshrc` (`MANAGED BY RANCHER DESKTOP`); leave it as is.
+- **Work settings**: see the next section.
 - **Daily AI notes** are written to `~/notes/ai/<repo>/<date>.md` (made on first use; they hold your
   prompts, so they stay out of this repo). Dictating in the notes popup (`Ctrl+a v`, then `Ctrl+d`) needs
   `vox` on PATH (a separate local Whisper CLI, installed by hand); without it, type, or use `/voice` in Claude.
+
+### Work settings (work machine only)
+
+Everything that belongs to work lives in **`~/.zshrc.local`**, which `zsh/zshrc` loads last if it exists.
+It is not in this repo. A machine without the file (a personal Mac) gets only the shared settings.
+
+Put there: company aliases and project shortcuts, the corporate proxy's certificate exports
+(`SSL_CERT_FILE`, `NODE_EXTRA_CA_CERTS`...), internal org or registry names, and Rancher Desktop's PATH block.
+
+Rancher Desktop adds its block to `~/.zshrc` (this repo's `zsh/zshrc`) on its own. To stop that, set
+Preferences → Application → Environment to **Manual**, and keep the block in `~/.zshrc.local`. If the block
+shows up in `git status` anyway, move it to `~/.zshrc.local` and don't commit it.
 
 ### Check it worked
 
@@ -73,6 +85,15 @@ grep worktrees ~/.config/git/ignore                                   # **/.clau
 ```
 
 Then `t` (or `Ctrl+a` `f`) opens the project picker, and `Ctrl+a` `a` opens Claude beside nvim.
+
+About 15 minutes after tmux starts, `ls ~/.local/share/tmux/resurrect` lists a save file: sessions are
+saved every 15 minutes and come back after a restart. An empty folder means the tmux plugins didn't load
+(press `Ctrl+a` `I` again).
+
+## Before a commit
+
+`make check` lints the shell scripts (shellcheck), checks `zsh/zshrc` parses, and runs the git guard hook
+against `claude/hooks/block-dangerous-git.cases`. Add a line to that file when you change the hook.
 
 ## Parallel tasks with git worktrees
 
