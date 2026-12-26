@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Pick a project and switch to (or create) its tmux session with code/run/shell windows.
 # Usage: sessionizer.sh [dir] [run-cmd]   (no dir = fuzzy-pick from git repos and worktrees under
-# ~/Documents + zoxide history; run-cmd is typed into the "run" window of a new session)
+# ~/Documents and ~/Dev + zoxide history; run-cmd is typed into the "run" window of a new session)
 #        sessionizer.sh --name <dir>      only print the session name that dir gets
 set -euo pipefail
 
@@ -11,14 +11,22 @@ if [[ ${1:-} == --name ]]; then only_name=1; shift; fi
 if [[ $# -ge 1 ]]; then
   dir=$(cd "$1" && pwd)
 else
+  # Where projects live; a machine may have only one of these.
+  roots=()
+  for root in ~/Documents ~/Dev; do
+    if [[ -d $root ]]; then roots+=("$root"); fi
+  done
   dir=$(
     {
       zoxide query --list 2>/dev/null || true
-      fd --hidden --type d --max-depth 5 --prune '^\.git$' ~/Documents \
-        --exclude node_modules --exec echo '{//}'
-      # worktrees made by `wt` / `claude -w`: <repo>/.claude/worktrees/<name>
-      fd --hidden --type d --max-depth 7 --exclude node_modules --exclude dist --exclude .git \
-        --full-path '/\.claude/worktrees/[^/]+$' ~/Documents --exec echo '{}'
+      # Without a root, fd would search the current folder instead.
+      if ((${#roots[@]})); then
+        fd --hidden --type d --max-depth 5 --prune '^\.git$' "${roots[@]}" \
+          --exclude node_modules --exec echo '{//}'
+        # worktrees made by `wt` / `claude -w`: <repo>/.claude/worktrees/<name>
+        fd --hidden --type d --max-depth 7 --exclude node_modules --exclude dist --exclude .git \
+          --full-path '/\.claude/worktrees/[^/]+$' "${roots[@]}" --exec echo '{}'
+      fi
     } | awk '!seen[$0]++' |
       fzf --prompt='project> ' --height=100% --no-multi \
         --preview 'eza --icons --group-directories-first -1 {}' --preview-window=right:40%

@@ -187,7 +187,7 @@ Every key starts with `Ctrl+a`. The room name (bottom left) turns yellow while t
 
 | Keys                          | What it does                                                 |
 | ----------------------------- | ------------------------------------------------------------ |
-| `Ctrl+a f` (shell: `t`)       | Pick a project: switch to its room, or create it (`t .` = here) |
+| `Ctrl+a f` (shell: `t`)       | Pick a project: switch to its room, or create it (`t .` = here). Lists git repos in `~/Documents` and `~/Dev`, plus folders you've visited |
 | `Ctrl+a s` / `Ctrl+a S`       | List of rooms / the last room                                |
 | `Ctrl+a 1` `2` `3`            | Go to a desk (window)                                        |
 | `Ctrl+a Space`                | The last desk                                                |
